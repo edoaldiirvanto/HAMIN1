@@ -1,0 +1,28 @@
+{
+  "name": "Looop",
+  "short_name": "Looop",
+  "description": "Connecting Waste, Creating Value.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F7F2",
+  "theme_color": "#123D32",
+  "icons": [
+    {
+      "src": "/assets/looop-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/looop-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/looop-favicon.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    }
+  ]
+}

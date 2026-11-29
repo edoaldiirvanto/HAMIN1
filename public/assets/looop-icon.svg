@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none">
+  <defs>
+    <!-- Clip regions for the 6 crossings (3 outer, 3 inner) -->
+    <clipPath id="c-outer-tr">
+      <circle cx="145.8" cy="78.5" r="20"/>
+    </clipPath>
+    <clipPath id="c-outer-bl">
+      <circle cx="54.2" cy="78.5" r="20"/>
+    </clipPath>
+    <clipPath id="c-outer-b">
+      <circle cx="100" cy="158" r="20"/>
+    </clipPath>
+    <clipPath id="c-inner-tl">
+      <circle cx="80.2" cy="116.5" r="20"/>
+    </clipPath>
+    <clipPath id="c-inner-tr">
+      <circle cx="119.8" cy="116.5" r="20"/>
+    </clipPath>
+    <clipPath id="c-inner-t">
+      <circle cx="100" cy="82" r="20"/>
+    </clipPath>
+
+    <!-- Mask for Top Ring: BR passes over T at outer-tr; BL passes over T at inner-tr -->
+    <mask id="mask-top" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect x="0" y="0" width="200" height="200" fill="white"/>
+      <circle cx="126" cy="120" r="46" stroke="black" stroke-width="24" clip-path="url(#c-outer-tr)"/>
+      <circle cx="74" cy="120" r="46" stroke="black" stroke-width="24" clip-path="url(#c-inner-tr)"/>
+    </mask>
+
+    <!-- Mask for Bottom-Left Ring: T passes over BL at outer-bl; BR passes over BL at inner-t -->
+    <mask id="mask-bl" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect x="0" y="0" width="200" height="200" fill="white"/>
+      <circle cx="100" cy="75" r="46" stroke="black" stroke-width="24" clip-path="url(#c-outer-bl)"/>
+      <circle cx="126" cy="120" r="46" stroke="black" stroke-width="24" clip-path="url(#c-inner-t)"/>
+    </mask>
+
+    <!-- Mask for Bottom-Right Ring: BL passes over BR at outer-b; T passes over BR at inner-tl -->
+    <mask id="mask-br" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect x="0" y="0" width="200" height="200" fill="white"/>
+      <circle cx="74" cy="120" r="46" stroke="black" stroke-width="24" clip-path="url(#c-outer-b)"/>
+      <circle cx="100" cy="75" r="46" stroke="black" stroke-width="24" clip-path="url(#c-inner-tl)"/>
+    </mask>
+  </defs>
+
+  <!-- Bottom-Left Ring (Eco Green) -->
+  <circle cx="74" cy="120" r="46" stroke="#2F805C" stroke-width="16" mask="url(#mask-bl)"/>
+
+  <!-- Top Ring (Eco Green) -->
+  <circle cx="100" cy="75" r="46" stroke="#2F805C" stroke-width="16" mask="url(#mask-top)"/>
+
+  <!-- Bottom-Right Ring (Fresh Green) -->
+  <circle cx="126" cy="120" r="46" stroke="#B8E4C5" stroke-width="16" mask="url(#mask-br)"/>
+</svg>

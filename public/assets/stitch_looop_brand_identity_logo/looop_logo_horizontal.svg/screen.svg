@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 200" width="740" height="200" fill="none">
+  <defs>
+    <clipPath id="c-outer-tr">
+      <circle cx="145.8" cy="78.5" r="20"/>
+    </clipPath>
+    <clipPath id="c-outer-bl">
+      <circle cx="54.2" cy="78.5" r="20"/>
+    </clipPath>
+    <clipPath id="c-outer-b">
+      <circle cx="100" cy="158" r="20"/>
+    </clipPath>
+    <clipPath id="c-inner-tl">
+      <circle cx="80.2" cy="116.5" r="20"/>
+    </clipPath>
+    <clipPath id="c-inner-tr">
+      <circle cx="119.8" cy="116.5" r="20"/>
+    </clipPath>
+    <clipPath id="c-inner-t">
+      <circle cx="100" cy="82" r="20"/>
+    </clipPath>
+
+    <mask id="mask-top" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect x="0" y="0" width="200" height="200" fill="white"/>
+      <circle cx="126" cy="120" r="46" stroke="black" stroke-width="24" clip-path="url(#c-outer-tr)"/>
+      <circle cx="74" cy="120" r="46" stroke="black" stroke-width="24" clip-path="url(#c-inner-tr)"/>
+    </mask>
+
+    <mask id="mask-bl" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect x="0" y="0" width="200" height="200" fill="white"/>
+      <circle cx="100" cy="75" r="46" stroke="black" stroke-width="24" clip-path="url(#c-outer-bl)"/>
+      <circle cx="126" cy="120" r="46" stroke="black" stroke-width="24" clip-path="url(#c-inner-t)"/>
+    </mask>
+
+    <mask id="mask-br" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect x="0" y="0" width="200" height="200" fill="white"/>
+      <circle cx="74" cy="120" r="46" stroke="black" stroke-width="24" clip-path="url(#c-outer-b)"/>
+      <circle cx="100" cy="75" r="46" stroke="black" stroke-width="24" clip-path="url(#c-inner-tl)"/>
+    </mask>
+  </defs>
+
+  <!-- Symbol on the left -->
+  <g transform="translate(10, 0)">
+    <circle cx="74" cy="120" r="46" stroke="#2F805C" stroke-width="16" mask="url(#mask-bl)"/>
+    <circle cx="100" cy="75" r="46" stroke="#2F805C" stroke-width="16" mask="url(#mask-top)"/>
+    <circle cx="126" cy="120" r="46" stroke="#B8E4C5" stroke-width="16" mask="url(#mask-br)"/>
+  </g>
+
+  <!-- Wordmark on the right: exact 5 characters "Looop" -->
+  <text x="225" y="114" fill="#123D32" font-family="'Plus Jakarta Sans', 'Manrope', 'Inter', 'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="94" font-weight="700" letter-spacing="-1.5">Looop</text>
+
+  <!-- Tagline below wordmark -->
+  <text x="228" y="152" fill="#2F805C" font-family="'Plus Jakarta Sans', 'Manrope', 'Inter', 'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="22" font-weight="500" letter-spacing="0.2">Connecting Waste, Creating Value.</text>
+</svg>
