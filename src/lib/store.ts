@@ -477,6 +477,14 @@ function getStoredState(): AppState {
     if (!parsed.wasteBanks.some((b) => b.id === "bank-2")) {
       parsed.wasteBanks.push(INITIAL_STATE.wasteBanks[1]);
     }
+    // Deduplikasi wasteBanks agar tidak terjadi duplikasi unit
+    const seenBankIds = new Set<string>();
+    parsed.wasteBanks = parsed.wasteBanks.filter((b) => {
+      if (seenBankIds.has(b.id)) return false;
+      seenBankIds.add(b.id);
+      return true;
+    });
+
     // Perbarui koordinat peta jika belum ada
     parsed.wasteBanks = parsed.wasteBanks.map((b) => {
       if (b.id === "bank-1") {
@@ -792,10 +800,28 @@ export function useAppStore() {
     pickupSchedule?: { location: string; date: string; timeSlot: string };
   }): PayoutRecord | { error: string } => {
     const current = getStoredState();
-    const balanceIdx = current.citizenBalances.findIndex((b) => b.wasteBankId === input.wasteBankId);
+    const citizen = currentUser && currentUser.role === "CITIZEN" ? currentUser : current.users[0];
+    
+    // Cari balance yang terikat dengan user yang sedang login
+    let balanceIdx = current.citizenBalances.findIndex(
+      (b) => b.wasteBankId === input.wasteBankId && b.userId === citizen.id
+    );
 
+    // Fallback jika belum ada per-user balance, buatkan
     if (balanceIdx === -1) {
-      return { error: "Bank sampah tidak ditemukan dalam portofolio Anda" };
+      const bank = current.wasteBanks.find((b) => b.id === input.wasteBankId);
+      if (!bank) {
+        return { error: "Bank sampah tidak ditemukan dalam portofolio Anda" };
+      }
+      current.citizenBalances.push({
+        id: `bal-${Date.now()}-${bank.id}`,
+        userId: citizen.id,
+        wasteBankId: bank.id,
+        wasteBankName: bank.name,
+        available: 0,
+        held: 0,
+      });
+      balanceIdx = current.citizenBalances.length - 1;
     }
 
     const currentBal = current.citizenBalances[balanceIdx];
@@ -807,8 +833,6 @@ export function useAppStore() {
     const newCode = `PAY-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, "0")}-${String(
       current.payouts.length + 1
     ).padStart(3, "0")}`;
-
-    const citizen = currentUser && currentUser.role === "CITIZEN" ? currentUser : current.users[0];
 
     const newPayout: PayoutRecord = {
       id: `pay-${Date.now()}`,
@@ -849,7 +873,9 @@ export function useAppStore() {
     if (payIdx === -1) return null;
 
     const payout = current.payouts[payIdx];
-    const balIdx = current.citizenBalances.findIndex((b) => b.wasteBankId === payout.wasteBankId);
+    const balIdx = current.citizenBalances.findIndex(
+      (b) => b.wasteBankId === payout.wasteBankId && (b.userId === payout.userId || !b.userId)
+    );
 
     const nextBalances = [...current.citizenBalances];
     if (balIdx !== -1) {

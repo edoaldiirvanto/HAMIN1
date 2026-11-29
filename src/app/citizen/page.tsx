@@ -19,18 +19,37 @@ export default function CitizenDashboard() {
     );
   }
 
-  // Filter balances based on logged in citizen or default
+  // Saldo spesifik pengguna yang login:
+  // Jika pengguna adalah user demo/default ("user-citizen-1") dan balance belum memiliki userId, tetap asosiasikan ke user-citizen-1
+  const isDemoCitizen = currentUser.id === "user-citizen-1";
+  
+  // Ambil balances yang secara eksplisit milik user ini (atau fallback legacy demo balance khusus user-citizen-1)
   const userBalances = state.citizenBalances.filter(
-    (b) => !b.userId || b.userId === currentUser.id
+    (b) => b.userId === currentUser.id || (isDemoCitizen && !b.userId)
   );
-  const balances = userBalances.length > 0 ? userBalances : state.citizenBalances;
 
-  const totalAvailable = balances.reduce((acc, b) => acc + b.available, 0);
-  const totalHeld = balances.reduce((acc, b) => acc + b.held, 0);
+  // Deduplikasi portfolio berdasarkan wasteBankId untuk mencegah double rendering
+  // Jika ada bank sampah mitra di state.wasteBanks yang belum ada di balance user, sediakan dengan saldo 0
+  const portfolioBalances = state.wasteBanks.map((bank) => {
+    const existing = userBalances.find((b) => b.wasteBankId === bank.id);
+    if (existing) return existing;
+    return {
+      id: `bal-virtual-${currentUser.id}-${bank.id}`,
+      userId: currentUser.id,
+      wasteBankId: bank.id,
+      wasteBankName: bank.name,
+      available: 0,
+      held: 0,
+    };
+  });
 
-  // Filter deposits submitted by this user if any, otherwise general recent deposits
+  const totalAvailable = portfolioBalances.reduce((acc, b) => acc + b.available, 0);
+  const totalHeld = portfolioBalances.reduce((acc, b) => acc + b.held, 0);
+
+  // Transaksi STRICT terisolasi: Hanya milik citizenId === currentUser.id
+  // User baru TIDAK PERNAH melihat transaksi user lain atau demo data
   const userDeposits = state.deposits.filter((d) => d.citizenId === currentUser.id);
-  const recentDeposits = (userDeposits.length > 0 ? userDeposits : state.deposits).slice(0, 3);
+  const recentDeposits = userDeposits.slice(0, 3);
 
   // Dynamic user greeting
   const greetingName = getUserGreeting();
@@ -90,11 +109,11 @@ export default function CitizenDashboard() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-looop-text">Portofolio Bank Sampah Mitra</h2>
-          <span className="text-xs text-looop-muted font-mono">{balances.length} Unit</span>
+          <span className="text-xs text-looop-muted font-mono">{portfolioBalances.length} Unit</span>
         </div>
 
         <div className="grid grid-cols-1 gap-2.5">
-          {balances.map((bal) => (
+          {portfolioBalances.map((bal) => (
             <Card key={bal.id} className="p-3.5 flex items-center justify-between hover:border-looop-secondary/40 transition">
               <div>
                 <div className="text-xs font-bold text-looop-text">{bal.wasteBankName}</div>
@@ -142,8 +161,16 @@ export default function CitizenDashboard() {
             ))}
           </div>
         ) : (
-          <Card className="p-6 text-center text-xs text-looop-muted">
-            Belum ada transaksi setoran sampah. Mulai setor sampah pertama Anda sekarang!
+          <Card className="p-6 text-center text-xs text-looop-muted space-y-2 border-dashed">
+            <p className="font-medium text-looop-text">Belum ada transaksi</p>
+            <p className="text-[11px]">Saldo Anda masih Rp0. Mulai dengan menyetorkan sampah untuk mendapatkan saldo dan berkontribusi pada lingkungan!</p>
+            <div className="pt-2">
+              <Link href="/citizen/deposit">
+                <Button variant="outline" size="sm" className="text-xs border-looop-secondary text-looop-secondary hover:bg-looop-secondary/10">
+                  + Ajukan Setoran Pertama
+                </Button>
+              </Link>
+            </div>
           </Card>
         )}
       </div>

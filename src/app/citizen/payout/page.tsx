@@ -22,9 +22,24 @@ function PayoutContent() {
   const preselectedBankId = searchParams.get("bankId");
 
   const { state, mounted, addPayout, currentUser } = useAppStore();
-  const balances = currentUser
-    ? state.citizenBalances.filter((b) => !b.userId || b.userId === currentUser.id)
-    : state.citizenBalances;
+  const isDemoCitizen = currentUser?.id === "user-citizen-1";
+  const userBalances = state.citizenBalances.filter(
+    (b) => b.userId === currentUser?.id || (isDemoCitizen && !b.userId)
+  );
+
+  // Selalu sediakan mapping per bank sampah mitra unik
+  const balances = state.wasteBanks.map((bank) => {
+    const existing = userBalances.find((b) => b.wasteBankId === bank.id);
+    if (existing) return existing;
+    return {
+      id: `bal-virtual-${currentUser?.id || "guest"}-${bank.id}`,
+      userId: currentUser?.id,
+      wasteBankId: bank.id,
+      wasteBankName: bank.name,
+      available: 0,
+      held: 0,
+    };
+  });
 
   const [selectedBankId, setSelectedBankId] = useState<string>(preselectedBankId || "");
   const [amount, setAmount] = useState("");

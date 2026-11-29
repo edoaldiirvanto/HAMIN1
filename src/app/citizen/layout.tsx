@@ -9,8 +9,8 @@ export default function CitizenLayout({ children }: { children: React.ReactNode 
     <div className="min-h-screen bg-looop-bg pb-20">
       {/* Mobile-First Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-looop-border">
-        <div className="max-w-md mx-auto md:max-w-3xl px-4 h-14 flex items-center justify-between">
-          <Logo size="sm" />
+        <div className="max-w-md mx-auto md:max-w-3xl px-4 h-16 flex items-center justify-between">
+          <Logo size="sm" className="max-w-[150px] sm:max-w-none" />
           <div className="flex items-center gap-3">
             <Link
               href="/"

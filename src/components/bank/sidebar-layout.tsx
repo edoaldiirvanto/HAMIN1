@@ -50,7 +50,7 @@ export function WasteBankLayoutClient({ children }: { children: React.ReactNode 
       {/* Mobile Top Header */}
       <div className="md:hidden flex items-center justify-between p-4 bg-looop-primary text-white sticky top-0 z-50">
         <div className="flex items-center gap-2">
-          <Logo size="sm" variant="light" />
+          <Logo size="sm" variant="light" className="max-w-[140px]" />
         </div>
         <div className="flex items-center gap-2">
           <select

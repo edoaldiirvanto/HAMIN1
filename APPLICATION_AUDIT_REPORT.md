@@ -149,6 +149,38 @@ A thorough full-stack quality audit, functional verification, and continuous imp
 
 ---
 
-## 9. Conclusion & Next Steps
+## 9. New User Data Isolation, Portfolio Deduplication & Logo Readability
+
+### A. New User Clean Initial State
+- **Problem**: Pengguna baru (misalnya registrasi atas nama James/Jamesbund) mendapati saldo demo (Rp1.080) dan riwayat transaksi lama pada dashboard.
+- **Root Cause**: Komponen `/citizen/page.tsx` memiliki fallback `userDeposits.length > 0 ? userDeposits : state.deposits` serta agregasi `state.citizenBalances` tanpa filter kepemilikan unik `userId`.
+- **Solution & Implementation**:
+  - Saldo dan riwayat transaksi sekarang difilter strictly dengan `userId === currentUser.id`.
+  - Akun masyarakat baru yang mendaftar dijamin memiliki state awal yang bersih: **Saldo Tersedia: Rp0**, **Saldo Tertahan: Rp0**, **Total Saldo: Rp0**, **0 Transaksi**, dan **0 Pengajuan**.
+  - Ditambahkan empty state yang informatif dan ramah: *"Belum ada transaksi. Saldo Anda masih Rp0. Mulai dengan menyetorkan sampah untuk mendapatkan saldo dan berkontribusi pada lingkungan!"* disertai CTA *"Ajukan Setoran Pertama"*.
+  - Akun demo lama (`user-citizen-1` / Budi Santoso) tetap mempertahankan data demo secara utuh untuk kebutuhan pengujian.
+
+### B. Deduplikasi Portofolio Bank Sampah Mitra (4 Unit -> 2 Unit)
+- **Problem**: Portofolio bank sampah mitra menampilkan 4 unit kartu (Bank Sampah Guyub Rukun & Berkah Resik berulang dua kali).
+- **Root Cause**: Penggabungan array `wasteBanks` pada state loader berulang saat inisialisasi localStorage dan mapping render balance yang menggandakan bank tanpa deduplikasi ID.
+- **Solution & Implementation**:
+  - Di `getStoredState()`, ditambahkan deduplikasi `Set` berdasarkan `bank.id`.
+  - Di `/citizen/page.tsx`, portofolio di-map secara 1-to-1 dengan daftar bank unik mitra dari `state.wasteBanks`.
+  - Dashboard sekarang menampilkan **tepat 2 Unit mitra unik** (*Bank Sampah Guyub Rukun* & *Bank Sampah Berkah Resik*) dengan saldo per-bank Rp0 untuk pengguna baru.
+
+### C. Logo Loop Size, Readability & Responsive Scaling
+- **Problem**: Logo Looop pada header mobile dan navigation bar terlalu kecil sehingga tulisan sulit terbaca.
+- **Solution & Implementation**:
+  - Konfigurasi ukuran di `src/components/ui/logo.tsx` dinaikkan proporsional:
+    - `sm`: dari `26px` -> `36px` (header mobile)
+    - `md`: dari `34px` -> `44px` (navbar desktop & footer)
+    - `lg`: dari `44px` -> `54px` (halaman login & register)
+    - `xl`: dari `52px` -> `64px`
+  - Mempertahankan natural aspect ratio 740:200 (~3.7:1) dari vektor resmi Looop tanpa distorsi ataupun clipping.
+  - Menyesuaikan tinggi container header mobile pada [src/app/citizen/layout.tsx](file:///d:/TA-PPSI-HAMIN1/src/app/citizen/layout.tsx) menjadi `h-16` agar logo leluasa dan nyaman dipandang di berbagai ukuran layar (mobile 320px–430px hingga desktop).
+
+---
+
+## 10. Conclusion & Next Steps
 
 The Looop platform is now fully consistent, robust, and completely functional across all specified roles. The application is production-ready for live demonstration, stakeholder review, and subsequent feature expansion.

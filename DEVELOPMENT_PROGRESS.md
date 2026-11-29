@@ -94,3 +94,24 @@ Looop: Platform Bank Sampah Digital Multi-Role (Masyarakat / Citizen, Bank Sampa
   - `npm run build` completed with 0 errors.
   - 36/36 static and dynamic routes compiled successfully.
   - All critical role paths (`/`, `/citizen`, `/bank`, `/government`, `/admin`, `/login`, `/register`) verified as static client routes without Prisma serverless runtime crashes.
+
+### Phase 9: New User Data Isolation, Portfolio Deduplication & Logo Polish
+- **Status:** COMPLETED ✅
+- **Root Cause & Issues Resolved:**
+  1. **New User Data Leakage**: User baru (misal: James) sebelumnya melihat saldo Rp1.080 dan riwayat transaksi lama karena fallback `state.deposits` & `state.citizenBalances` tanpa filter `userId` yang ketat.
+     - *Perbaikan:* Di [src/app/citizen/page.tsx](file:///d:/TA-PPSI-HAMIN1/src/app/citizen/page.tsx), `userBalances` dan `userDeposits` sekarang secara ketat diisolasi per `currentUser.id`. Pengguna baru mendaftar memulai dengan saldo Rp0, saldo tertahan Rp0, dan 0 transaksi. Ditambahkan empty state ramah & informatif: *"Belum ada transaksi. Saldo Anda masih Rp0. Mulai dengan menyetorkan sampah..."*.
+  2. **Duplicate Portfolio Bank Sampah Mitra (4 Unit -> 2 Unit)**:
+     - *Perbaikan:* Portofolio Bank Sampah Mitra di-map langsung dari array `state.wasteBanks` unik (1-to-1) dengan deduplikasi `Set` di `getStoredState()` sehingga selalu menampilkan tepat 2 Unit bank sampah mitra unik (Guyub Rukun & Berkah Resik) tanpa duplikasi kartu.
+  3. **Logo Loop Readability & Responsive Sizing**:
+     - *Perbaikan:* Ukuran default logo di [src/components/ui/logo.tsx](file:///d:/TA-PPSI-HAMIN1/src/components/ui/logo.tsx) ditingkatkan secara proporsional (`sm: 36px`, `md: 44px`, `lg: 54px`, `xl: 64px`) dengan aspect ratio natural 740:200 (~3.7:1).
+     - Menyesuaikan header citizen dan sidebar bank sampah agar logo terbaca dengan sangat jelas tanpa clipping maupun overflow di semua resolusi (mobile 320px, 375px, 430px hingga desktop).
+- **Files Modified:**
+  - `src/lib/store.ts`
+  - `src/app/citizen/page.tsx`
+  - `src/app/citizen/payout/page.tsx`
+  - `src/app/citizen/activity/page.tsx`
+  - `src/components/ui/logo.tsx`
+  - `src/app/citizen/layout.tsx`
+  - `src/components/bank/sidebar-layout.tsx`
+- **Testing Results:**
+  - Seluruh 6 automated validation tests lolos 100%. Type check `npx tsc --noEmit` lolos dengan 0 error.

@@ -22,12 +22,13 @@ export function Logo({
 }: LogoProps) {
   const isLight = variant === "light";
 
-  // Height configurations that keep natural aspect ratio
+  // Height configurations that keep natural aspect ratio & provide great readability across devices
+  // Aspect ratio horizontal SVG is 740:200 (~3.7:1)
   const heightConfig = {
-    sm: { h: 26, iconSize: 24 },
-    md: { h: 34, iconSize: 32 },
-    lg: { h: 44, iconSize: 42 },
-    xl: { h: 52, iconSize: 48 },
+    sm: { h: 36, iconSize: 32 },
+    md: { h: 44, iconSize: 40 },
+    lg: { h: 54, iconSize: 48 },
+    xl: { h: 64, iconSize: 58 },
   };
 
   const { h, iconSize } = heightConfig[size] || heightConfig.md;
