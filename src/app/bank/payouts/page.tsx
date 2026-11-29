@@ -9,14 +9,14 @@ import { useAppStore } from "@/lib/store";
 import { Check, X, Calendar, MapPin, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function BankPayoutsPage() {
-  const { state, mounted, processPayout } = useAppStore();
+  const { state, mounted, processPayout, activeBankId } = useAppStore();
   const [actionFeedback, setActionFeedback] = useState<string>("");
 
   if (!mounted) {
     return <div className="p-8 text-center text-xs text-looop-muted">Memuat daftar pencairan...</div>;
   }
 
-  const currentBank = state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const payouts = state.payouts.filter((p) => p.wasteBankId === currentBank.id);
 
   const handleAction = (payoutId: string, action: "APPROVE" | "REJECT") => {

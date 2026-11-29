@@ -21,8 +21,10 @@ function PayoutContent() {
   const searchParams = useSearchParams();
   const preselectedBankId = searchParams.get("bankId");
 
-  const { state, mounted, addPayout } = useAppStore();
-  const balances = state.citizenBalances;
+  const { state, mounted, addPayout, currentUser } = useAppStore();
+  const balances = currentUser
+    ? state.citizenBalances.filter((b) => !b.userId || b.userId === currentUser.id)
+    : state.citizenBalances;
 
   const [selectedBankId, setSelectedBankId] = useState<string>(preselectedBankId || "");
   const [amount, setAmount] = useState("");
@@ -31,7 +33,7 @@ function PayoutContent() {
   // Transfer fields
   const [bankName, setBankName] = useState("BCA");
   const [accountNumber, setAccountNumber] = useState("");
-  const [accountHolder, setAccountHolder] = useState("Budi Santoso");
+  const [accountHolder, setAccountHolder] = useState(currentUser?.name || "Budi Santoso");
 
   // Cash Pickup fields (Mandatory Schedule sesuai Phase 2 Task)
   const [pickupDate, setPickupDate] = useState("");

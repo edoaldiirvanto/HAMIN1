@@ -78,6 +78,18 @@ Looop: Platform Bank Sampah Digital Multi-Role (Masyarakat / Citizen, Bank Sampa
   - Form inputs lock into read-only mode once a deposit is `COMPLETED`.
   - Button transitions to permanent disabled state with label "Transaksi Sudah Diselesaikan & Saldo Terkredit".
   - Ledger entries (`ledgerEntries`) append-only verified.
+- **User Personalization & Dynamic Greeting**:
+  - Replaced hardcoded "Halo, Budi 👋" with dynamic `getUserGreeting()`.
+  - Automatically identifies authenticated session (`currentUser`), displaying `Halo, Jamesbund 👋` or `Halo, Budi 👋` with clean fallback `Halo, Sobat Lingkungan 👋`.
+  - Profile and portfolio balances sync dynamically with current session.
+- **Deposit Location & Real Google Maps Navigation**:
+  - Integrated real latitude/longitude coordinates for all waste banks (Guyub Rukun & Berkah Resik).
+  - Added "Navigasi / Buka Google Maps" button in `/citizen/deposit` generating direct turn-by-turn routes (`google.com/maps/dir/?api=1&destination=...`).
+  - Added optional geolocation distance calculation (`~X.X km`) using Haversine formula with safe permission-denied fallback.
+- **Full Multi-Bank Support & Strict Tenant Isolation**:
+  - Added full operational functionality for both **Bank Sampah Guyub Rukun** (`bank-1`) and **Bank Sampah Berkah Resik** (`bank-2`).
+  - Implemented session bank switcher in `sidebar-layout.tsx` allowing operational unit switching.
+  - All 10 bank subpages (`/bank/*`) filter data strictly based on `activeBankId` context (isolated deposits, inventory stocks, staff, payouts, and pricing).
 - **Build Result:**
   - `npm run build` completed with 0 errors.
   - 36/36 static and dynamic routes compiled successfully.

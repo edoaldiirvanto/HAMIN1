@@ -7,13 +7,13 @@ import { formatRupiah } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
 
 export default function BankReportsPage() {
-  const { state, mounted } = useAppStore();
+  const { state, mounted, activeBankId } = useAppStore();
 
   if (!mounted) {
     return <div className="p-8 text-center text-xs text-looop-muted">Memuat laporan...</div>;
   }
 
-  const currentBank = state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const deposits = state.deposits.filter((d) => d.wasteBankId === currentBank.id && d.status === "COMPLETED");
   const payouts = state.payouts.filter((p) => p.wasteBankId === currentBank.id && p.status === "COMPLETED");
 

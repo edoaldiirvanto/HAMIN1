@@ -131,6 +131,24 @@ A thorough full-stack quality audit, functional verification, and continuous imp
 
 ---
 
-## 8. Conclusion & Next Steps
+## 8. User Personalization, Location Navigation & Multi-Bank Support
+- **Dynamic User Greeting & Session State**:
+  - Greeting in `/citizen` is dynamic via `getUserGreeting()`.
+  - Logging in as `Jamesbund` displays `"Halo, Jamesbund 👋"`, logging in as `Budi` displays `"Halo, Budi 👋"`.
+  - When no name exists, gracefully defaults to `"Halo, Sobat Lingkungan 👋"`.
+  - Logout cleanly clears user session keys and returns to default state.
+- **Location Navigation in `/citizen/deposit`**:
+  - Real GPS coordinates mapped:
+    - *Guyub Rukun*: `-7.761391, 110.384214` (Jl. Kaliurang KM 5.2, Caturtunggal, Depok).
+    - *Berkah Resik*: `-7.742819, 110.362145` (Jl. Magelang KM 7.5, Sinduadi, Mlati).
+  - Includes real-time Haversine distance calculator and one-click Google Maps Navigation (`https://www.google.com/maps/dir/?api=1&destination=...`).
+- **Multi-Tenant Waste Bank Isolation**:
+  - Operational unit switching enabled via `activeBankId` context.
+  - Full operational data for both *Guyub Rukun* (`bank-1`) and *Berkah Resik* (`bank-2`) is completely isolated across deposits, inventory, staff, and payouts.
+  - Transactions submitted to Berkah Resik appear strictly in Berkah Resik's queue and do not leak into Guyub Rukun.
+
+---
+
+## 9. Conclusion & Next Steps
 
 The Looop platform is now fully consistent, robust, and completely functional across all specified roles. The application is production-ready for live demonstration, stakeholder review, and subsequent feature expansion.

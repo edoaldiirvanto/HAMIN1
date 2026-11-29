@@ -4,10 +4,12 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Phone, Mail, Shield, LogOut, User, MapPin } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAppStore } from "@/lib/store";
 
 export default function CitizenProfilePage() {
-  const { state, mounted } = useAppStore();
+  const router = useRouter();
+  const { state, mounted, currentUser, logout } = useAppStore();
 
   if (!mounted) {
     return (
@@ -17,7 +19,12 @@ export default function CitizenProfilePage() {
     );
   }
 
-  const user = state.users.find((u) => u.role === "CITIZEN") || state.users[0];
+  const user = currentUser || state.users[0];
+
+  const handleLogout = () => {
+    logout();
+    router.push("/login");
+  };
 
   return (
     <div className="space-y-4 pb-6">
@@ -30,7 +37,7 @@ export default function CitizenProfilePage() {
 
       <Card className="p-5 text-center">
         <div className="w-16 h-16 rounded-full bg-looop-accent/40 text-looop-primary font-bold text-xl flex items-center justify-center mx-auto mb-3">
-          {user?.name ? user.name.charAt(0) : "W"}
+          {user?.name ? user.name.charAt(0).toUpperCase() : "W"}
         </div>
         <h3 className="text-base font-bold text-looop-text">{user?.name || "Warga Looop"}</h3>
         <p className="text-xs text-looop-secondary font-medium">Masyarakat (Citizen)</p>
@@ -59,12 +66,14 @@ export default function CitizenProfilePage() {
         </div>
       </Card>
 
-      <Link href="/login" className="block">
-        <Button variant="outline" className="w-full text-looop-danger border-looop-danger/30 hover:bg-rose-50 gap-2">
-          <LogOut className="w-4 h-4" />
-          <span>Keluar / Ganti Akun</span>
-        </Button>
-      </Link>
+      <Button
+        onClick={handleLogout}
+        variant="outline"
+        className="w-full text-looop-danger border-looop-danger/30 hover:bg-rose-50 gap-2"
+      >
+        <LogOut className="w-4 h-4" />
+        <span>Keluar / Ganti Akun</span>
+      </Button>
     </div>
   );
 }

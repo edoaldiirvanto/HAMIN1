@@ -16,9 +16,9 @@ function WeighingContent() {
   const searchParams = useSearchParams();
   const depositIdParam = searchParams.get("depositId");
 
-  const { state, mounted, completeWeighing } = useAppStore();
+  const { state, mounted, completeWeighing, activeBankId } = useAppStore();
 
-  const currentBank = state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const deposits = state.deposits.filter((d) => d.wasteBankId === currentBank.id);
 
   const [selectedId, setSelectedId] = useState<string>(depositIdParam || "");

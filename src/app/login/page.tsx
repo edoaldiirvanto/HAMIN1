@@ -7,23 +7,52 @@ import { Logo } from "@/components/ui/logo";
 import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Shield, User, Building2, TrendingUp } from "lucide-react";
+import { Shield, User, Building2, TrendingUp, Sparkles } from "lucide-react";
+import { useAppStore } from "@/lib/store";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { setActiveUserByEmail, setActiveBankSession, state } = useAppStore();
   const [email, setEmail] = useState("citizen@looop.id");
   const [password, setPassword] = useState("demo123");
 
-  const handleRoleSelect = (roleEmail: string, route: string) => {
+  const handleRoleSelect = (roleEmail: string, route: string, bankId?: string) => {
     setEmail(roleEmail);
+    setActiveUserByEmail(roleEmail);
+    if (bankId) {
+      setActiveBankSession(bankId);
+    }
     router.push(route);
   };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    const loggedUser = setActiveUserByEmail(email);
+
+    if (loggedUser) {
+      if (loggedUser.role === "GOVERNMENT") {
+        router.push("/government");
+      } else if (loggedUser.role === "SUPER_ADMIN") {
+        router.push("/admin");
+      } else if (loggedUser.role === "WASTE_BANK_ADMIN" || loggedUser.role === "WASTE_BANK_STAFF") {
+        if (loggedUser.wasteBankId) {
+          setActiveBankSession(loggedUser.wasteBankId);
+        }
+        router.push("/bank");
+      } else {
+        router.push("/citizen");
+      }
+      return;
+    }
+
+    // Fallback path based on email pattern
     if (email.includes("gov")) {
       router.push("/government");
+    } else if (email.includes("berkah")) {
+      setActiveBankSession("bank-2");
+      router.push("/bank");
     } else if (email.includes("bank")) {
+      setActiveBankSession("bank-1");
       router.push("/bank");
     } else if (email.includes("admin")) {
       router.push("/admin");
@@ -49,9 +78,9 @@ export default function LoginPage() {
         {/* Demo Fast Login Buttons */}
         <div className="mb-6 pb-6 border-b border-looop-border">
           <label className="block text-xs font-semibold text-looop-muted mb-2 text-center">
-            Masuk Cepat Sebagai:
+            Pilih Profil Demo / Masuk Cepat:
           </label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => handleRoleSelect("citizen@looop.id", "/citizen")}
@@ -59,20 +88,32 @@ export default function LoginPage() {
             >
               <User className="w-4 h-4 text-looop-secondary flex-shrink-0" />
               <div>
-                <div className="text-xs font-semibold text-looop-text">Masyarakat</div>
+                <div className="text-xs font-semibold text-looop-text">Masyarakat (Budi)</div>
                 <div className="text-[10px] text-looop-muted">citizen@looop.id</div>
               </div>
             </button>
 
             <button
               type="button"
-              onClick={() => handleRoleSelect("bank@looop.id", "/bank")}
+              onClick={() => handleRoleSelect("bank@looop.id", "/bank", "bank-1")}
               className="flex items-center gap-2 p-2.5 rounded-button border border-looop-border bg-looop-bg/60 hover:bg-looop-bg text-left transition"
             >
               <Building2 className="w-4 h-4 text-looop-primary flex-shrink-0" />
               <div>
-                <div className="text-xs font-semibold text-looop-text">Bank Sampah</div>
+                <div className="text-xs font-semibold text-looop-text">BS Guyub Rukun</div>
                 <div className="text-[10px] text-looop-muted">bank@looop.id</div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleRoleSelect("berkah@looop.id", "/bank", "bank-2")}
+              className="flex items-center gap-2 p-2.5 rounded-button border border-emerald-300 bg-emerald-50/60 hover:bg-emerald-50 text-left transition"
+            >
+              <Sparkles className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+              <div>
+                <div className="text-xs font-semibold text-looop-text">BS Berkah Resik</div>
+                <div className="text-[10px] text-emerald-800">berkah@looop.id</div>
               </div>
             </button>
 
@@ -83,7 +124,7 @@ export default function LoginPage() {
             >
               <TrendingUp className="w-4 h-4 text-looop-info flex-shrink-0" />
               <div>
-                <div className="text-xs font-semibold text-looop-text">Pemerintah</div>
+                <div className="text-xs font-semibold text-looop-text">DLH Sleman</div>
                 <div className="text-[10px] text-looop-muted">gov@slemankab.go.id</div>
               </div>
             </button>
@@ -91,12 +132,12 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => handleRoleSelect("admin@looop.id", "/admin")}
-              className="flex items-center gap-2 p-2.5 rounded-button border border-looop-border bg-looop-bg/60 hover:bg-looop-bg text-left transition"
+              className="sm:col-span-2 flex items-center gap-2 p-2 rounded-button border border-looop-border bg-looop-bg/40 hover:bg-looop-bg text-left transition"
             >
               <Shield className="w-4 h-4 text-looop-text flex-shrink-0" />
-              <div>
-                <div className="text-xs font-semibold text-looop-text">Super Admin</div>
-                <div className="text-[10px] text-looop-muted">admin@looop.id</div>
+              <div className="flex-1 flex items-center justify-between">
+                <span className="text-xs font-semibold text-looop-text">Super Administrator</span>
+                <span className="text-[10px] text-looop-muted">admin@looop.id</span>
               </div>
             </button>
           </div>
@@ -109,6 +150,7 @@ export default function LoginPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="cth: nama@looop.id"
             required
           />
 

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
 
 export default function WasteBankDashboard() {
-  const { state, mounted } = useAppStore();
+  const { state, mounted, activeBankId } = useAppStore();
 
   if (!mounted) {
     return (
@@ -19,7 +19,7 @@ export default function WasteBankDashboard() {
     );
   }
 
-  const currentBank = state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const deposits = state.deposits.filter((d) => d.wasteBankId === currentBank.id);
   const pendingDeposits = deposits.filter((d) => d.status === "SUBMITTED" || d.status === "WEIGHING");
   const completedDeposits = deposits.filter((d) => d.status === "COMPLETED");

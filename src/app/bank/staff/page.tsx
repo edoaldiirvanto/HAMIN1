@@ -10,7 +10,7 @@ import { useAppStore } from "@/lib/store";
 import { UserPlus, CheckCircle2, Shield } from "lucide-react";
 
 export default function BankStaffPage() {
-  const { state, mounted, addStaff } = useAppStore();
+  const { state, mounted, addStaff, activeBankId } = useAppStore();
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [name, setName] = useState("");
@@ -23,7 +23,7 @@ export default function BankStaffPage() {
     return <div className="p-8 text-center text-xs text-looop-muted">Memuat data staf...</div>;
   }
 
-  const currentBank = state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const staffList = state.users.filter(
     (u) => (u.role === "WASTE_BANK_STAFF" || u.role === "WASTE_BANK_ADMIN") && u.wasteBankId === currentBank.id
   );

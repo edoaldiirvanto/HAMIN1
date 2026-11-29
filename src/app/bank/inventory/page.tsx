@@ -6,13 +6,13 @@ import { formatDate } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
 
 export default function BankInventoryPage() {
-  const { state, mounted } = useAppStore();
+  const { state, mounted, activeBankId } = useAppStore();
 
   if (!mounted) {
     return <div className="p-8 text-center text-xs text-looop-muted">Memuat persediaan gudang...</div>;
   }
 
-  const currentBank = state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const inventory = currentBank.inventory;
   const totalStock = inventory.reduce((acc, i) => acc + i.stockKg, 0);
 

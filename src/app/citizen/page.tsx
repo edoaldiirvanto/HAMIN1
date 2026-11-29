@@ -9,7 +9,7 @@ import { formatRupiah, formatDate } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
 
 export default function CitizenDashboard() {
-  const { state, mounted } = useAppStore();
+  const { state, mounted, currentUser, getUserGreeting } = useAppStore();
 
   if (!mounted) {
     return (
@@ -19,18 +19,29 @@ export default function CitizenDashboard() {
     );
   }
 
-  const balances = state.citizenBalances;
+  // Filter balances based on logged in citizen or default
+  const userBalances = state.citizenBalances.filter(
+    (b) => !b.userId || b.userId === currentUser.id
+  );
+  const balances = userBalances.length > 0 ? userBalances : state.citizenBalances;
+
   const totalAvailable = balances.reduce((acc, b) => acc + b.available, 0);
   const totalHeld = balances.reduce((acc, b) => acc + b.held, 0);
-  const recentDeposits = state.deposits.slice(0, 3);
+
+  // Filter deposits submitted by this user if any, otherwise general recent deposits
+  const userDeposits = state.deposits.filter((d) => d.citizenId === currentUser.id);
+  const recentDeposits = (userDeposits.length > 0 ? userDeposits : state.deposits).slice(0, 3);
+
+  // Dynamic user greeting
+  const greetingName = getUserGreeting();
 
   return (
     <div className="space-y-5 pb-6">
       {/* Welcome Banner */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-looop-text">
-            Halo, Budi 👋
+          <h1 className="text-xl font-bold text-looop-text flex items-center gap-1.5">
+            Halo, {greetingName} <span className="animate-pulse">👋</span>
           </h1>
           <p className="text-xs text-looop-muted">
             Mari pilah sampah hari ini untuk lingkungan yang lebih bersih.
@@ -50,97 +61,91 @@ export default function CitizenDashboard() {
           </span>
         </div>
 
-        <div className="text-3xl font-extrabold tracking-tight mb-2">
-          {formatRupiah(totalAvailable)}
-        </div>
-
-        <div className="flex items-center justify-between text-xs text-white/80 pb-4 border-b border-white/15">
-          <span>Saldo Tersedia: <strong>{formatRupiah(totalAvailable)}</strong></span>
+        <div className="mb-4">
+          <div className="text-3xl font-extrabold tracking-tight font-mono">
+            {formatRupiah(totalAvailable)}
+          </div>
           {totalHeld > 0 && (
-            <span>Tertahan (Proses): <strong className="text-amber-200">{formatRupiah(totalHeld)}</strong></span>
+            <div className="text-xs text-amber-200 mt-1 flex items-center gap-1">
+              <span>(Saldo tertahan/pencairan: {formatRupiah(totalHeld)})</span>
+            </div>
           )}
         </div>
 
-        <div className="pt-3 flex gap-2">
-          <Link href="/citizen/payout" className="flex-1">
-            <Button variant="accent" size="sm" className="w-full text-looop-primary font-bold">
-              Tarik Saldo
+        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+          <Link href="/citizen/deposit">
+            <Button variant="accent" size="sm" className="w-full text-xs font-bold text-looop-primary">
+              + Setor Sampah
             </Button>
           </Link>
-          <Link href="/citizen/deposit" className="flex-1">
-            <Button variant="outline" size="sm" className="w-full text-white border-white/30 hover:bg-white/10">
-              Setor Sampah
+          <Link href="/citizen/payout">
+            <Button variant="outline" size="sm" className="w-full text-xs font-bold text-white border-white/30 hover:bg-white/10">
+              Tarik Saldo
             </Button>
           </Link>
         </div>
       </Card>
 
-      {/* Saldo Terpisah per Bank Sampah (PRD FR-09 & Stitch 7.3 Rule) */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-sm font-bold text-looop-text">Rincian Saldo per Bank Sampah</h2>
-          <span className="text-[11px] text-looop-muted">Saldo tidak digabung</span>
+      {/* Rincian Saldo Per Bank Sampah */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-looop-text">Portofolio Bank Sampah Mitra</h2>
+          <span className="text-xs text-looop-muted font-mono">{balances.length} Unit</span>
         </div>
-        <div className="space-y-2">
-          {balances.map((b) => (
-            <Card key={b.id} className="p-3.5 flex items-center justify-between">
+
+        <div className="grid grid-cols-1 gap-2.5">
+          {balances.map((bal) => (
+            <Card key={bal.id} className="p-3.5 flex items-center justify-between hover:border-looop-secondary/40 transition">
               <div>
-                <div className="text-xs font-bold text-looop-text">{b.wasteBankName}</div>
-                <div className="text-[11px] text-looop-muted">
-                  Tersedia: <span className="font-semibold text-looop-secondary">{formatRupiah(b.available)}</span>
-                  {b.held > 0 && ` • Tertahan: ${formatRupiah(b.held)}`}
-                </div>
+                <div className="text-xs font-bold text-looop-text">{bal.wasteBankName}</div>
+                <div className="text-[11px] text-looop-muted">Saldo Tersedia</div>
               </div>
-              <Link href={`/citizen/payout?bankId=${b.wasteBankId}`}>
-                <Button variant="outline" size="sm" className="text-xs h-7 px-2.5">
-                  Cairkan
-                </Button>
-              </Link>
+              <div className="text-right">
+                <div className="text-sm font-extrabold text-looop-primary font-mono">
+                  {formatRupiah(bal.available)}
+                </div>
+                {bal.held > 0 && (
+                  <div className="text-[10px] text-amber-600 font-medium">
+                    Tertahan: {formatRupiah(bal.held)}
+                  </div>
+                )}
+              </div>
             </Card>
           ))}
         </div>
       </div>
 
-      {/* Setoran Terakhir */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-sm font-bold text-looop-text">Riwayat Setoran Terbaru</h2>
+      {/* Recent Activity List */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-looop-text">Transaksi Terakhir</h2>
           <Link href="/citizen/activity" className="text-xs font-semibold text-looop-secondary hover:underline">
             Lihat Semua
           </Link>
         </div>
 
-        <div className="space-y-2.5">
-          {recentDeposits.length === 0 ? (
-            <div className="p-4 text-center text-xs text-looop-muted bg-white rounded-lg border border-looop-border">
-              Belum ada riwayat setoran.
-            </div>
-          ) : (
-            recentDeposits.map((dep) => (
-              <Card key={dep.id} className="p-3.5 flex items-center justify-between hover:border-looop-secondary/40 transition">
+        {recentDeposits.length > 0 ? (
+          <div className="space-y-2">
+            {recentDeposits.map((dep) => (
+              <Card key={dep.id} className="p-3 flex items-center justify-between text-xs">
                 <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-mono font-bold text-looop-text">{dep.code}</span>
-                    <Badge variant={getStatusBadgeVariant(dep.status)}>
-                      {dep.status}
-                    </Badge>
-                  </div>
-                  <div className="text-[11px] text-looop-muted">
-                    {dep.wasteBankName} • {formatDate(dep.createdAt)}
-                  </div>
+                  <div className="font-bold text-looop-text font-mono">{dep.code}</div>
+                  <div className="text-[11px] text-looop-muted">{dep.wasteBankName} &bull; {formatDate(dep.createdAt)}</div>
                 </div>
-                <div className="text-right">
-                  <div className="text-xs font-bold text-looop-text">
+                <div className="text-right flex flex-col items-end gap-1">
+                  <Badge variant={getStatusBadgeVariant(dep.status)}>{dep.status}</Badge>
+                  <span className="font-mono font-bold text-looop-text text-xs">
                     {formatRupiah(dep.status === "COMPLETED" ? dep.totalActual : dep.totalEstimated)}
-                  </div>
-                  <span className="text-[10px] text-looop-muted">
-                    {dep.status === "COMPLETED" ? "Final" : "Estimasi"}
                   </span>
                 </div>
               </Card>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <Card className="p-6 text-center text-xs text-looop-muted">
+            Belum ada transaksi setoran sampah. Mulai setor sampah pertama Anda sekarang!
+          </Card>
+        )}
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ import { Inbox, Wallet, Calendar, Clock, MapPin, ArrowLeft } from "lucide-react"
 import Link from "next/link";
 
 export default function CitizenActivityPage() {
-  const { state, mounted } = useAppStore();
+  const { state, mounted, currentUser } = useAppStore();
   const [activeTab, setActiveTab] = useState<"deposits" | "payouts">("deposits");
 
   if (!mounted) {
@@ -20,8 +20,13 @@ export default function CitizenActivityPage() {
     );
   }
 
-  const deposits = state.deposits;
-  const payouts = state.payouts;
+  // Filter based on currentUser session for proper user isolation
+  const deposits = currentUser
+    ? state.deposits.filter((d) => d.citizenId === currentUser.id)
+    : state.deposits;
+  const payouts = currentUser
+    ? state.payouts.filter((p) => p.userId === currentUser.id)
+    : state.payouts;
 
   return (
     <div className="space-y-4 pb-6">

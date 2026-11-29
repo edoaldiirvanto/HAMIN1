@@ -5,13 +5,13 @@ import { formatRupiah } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
 
 export default function BankCitizensPage() {
-  const { state, mounted } = useAppStore();
+  const { state, mounted, activeBankId } = useAppStore();
 
   if (!mounted) {
     return <div className="p-8 text-center text-xs text-looop-muted">Memuat data nasabah...</div>;
   }
 
-  const currentBank = state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const deposits = state.deposits.filter((d) => d.wasteBankId === currentBank.id);
   const balances = state.citizenBalances.filter((b) => b.wasteBankId === currentBank.id);
 

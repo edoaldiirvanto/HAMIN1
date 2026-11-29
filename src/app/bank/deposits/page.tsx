@@ -11,7 +11,7 @@ import { useAppStore } from "@/lib/store";
 import { Search, Filter, Scale } from "lucide-react";
 
 export default function BankDepositsListPage() {
-  const { state, mounted } = useAppStore();
+  const { state, mounted, activeBankId } = useAppStore();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
 
@@ -19,7 +19,7 @@ export default function BankDepositsListPage() {
     return <div className="p-8 text-center text-xs text-looop-muted">Memuat daftar transaksi...</div>;
   }
 
-  const currentBank = state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const allDeposits = state.deposits.filter((d) => d.wasteBankId === currentBank.id);
 
   const filteredDeposits = allDeposits.filter((dep) => {

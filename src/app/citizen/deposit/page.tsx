@@ -7,7 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatRupiah } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
-import { MapPin, Info, ArrowLeft, CheckCircle2, AlertCircle } from "lucide-react";
+import {
+  MapPin,
+  Info,
+  ArrowLeft,
+  CheckCircle2,
+  AlertCircle,
+  Navigation,
+  ExternalLink,
+  Clock,
+  Phone,
+  Compass,
+} from "lucide-react";
 import Link from "next/link";
 
 function DepositContent() {
@@ -24,6 +35,11 @@ function DepositContent() {
   const [submittedCode, setSubmittedCode] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
+  // Geolocation state for real distance calculation
+  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [distanceKm, setDistanceKm] = useState<number | null>(null);
+  const [geoStatus, setGeoStatus] = useState<"idle" | "requesting" | "available" | "denied">("idle");
+
   const banks = state.wasteBanks;
 
   useEffect(() => {
@@ -35,6 +51,66 @@ function DepositContent() {
   }, [mounted, banks, selectedBankId, preselectedBankId]);
 
   const activeBank = banks.find((b) => b.id === selectedBankId) || banks[0];
+
+  // Calculate distance using Haversine formula if coordinates exist
+  useEffect(() => {
+    if (userLocation && activeBank && activeBank.latitude && activeBank.longitude) {
+      const R = 6371; // Earth's radius in km
+      const dLat = ((activeBank.latitude - userLocation.lat) * Math.PI) / 180;
+      const dLng = ((activeBank.longitude - userLocation.lng) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((userLocation.lat * Math.PI) / 180) *
+          Math.cos((activeBank.latitude * Math.PI) / 180) *
+          Math.sin(dLng / 2) *
+          Math.sin(dLng / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const d = R * c;
+      setDistanceKm(Number(d.toFixed(1)));
+    } else {
+      setDistanceKm(null);
+    }
+  }, [userLocation, activeBank]);
+
+  const handleRequestLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Browser Anda tidak mendukung layanan geolokasi.");
+      return;
+    }
+    setGeoStatus("requesting");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLocation({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        });
+        setGeoStatus("available");
+      },
+      (err) => {
+        console.warn("Geolocation permission error:", err);
+        setGeoStatus("denied");
+      },
+      { timeout: 8000 }
+    );
+  };
+
+  const handleOpenNavigation = () => {
+    if (!activeBank) return;
+
+    let destinationQuery = "";
+    if (activeBank.latitude && activeBank.longitude) {
+      destinationQuery = `${activeBank.latitude},${activeBank.longitude}`;
+    } else {
+      destinationQuery = encodeURIComponent(`${activeBank.name}, ${activeBank.address}`);
+    }
+
+    let url = `https://www.google.com/maps/dir/?api=1&destination=${destinationQuery}`;
+    if (userLocation) {
+      url += `&origin=${userLocation.lat},${userLocation.lng}`;
+    }
+
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   const handleQtyChange = (itemId: string, val: string) => {
     const num = Math.max(0, parseFloat(val) || 0);
@@ -143,10 +219,10 @@ function DepositContent() {
               </div>
             )}
 
-            {/* Step 1: Pilih Bank Sampah */}
-            <div className="space-y-1.5">
+            {/* Step 1: Pilih Bank Sampah & Navigasi Lokasi */}
+            <div className="space-y-2">
               <label className="block text-xs font-bold text-looop-text">
-                1. Pilih Bank Sampah Tujuan
+                1. Pilih Bank Sampah Tujuan & Rute Penyetoran
               </label>
               <select
                 value={selectedBankId}
@@ -154,7 +230,7 @@ function DepositContent() {
                   setSelectedBankId(e.target.value);
                   setQuantities({});
                 }}
-                className="w-full h-10 px-3 text-xs bg-white border border-looop-border rounded-button focus:outline-none focus:border-looop-secondary"
+                className="w-full h-10 px-3 text-xs bg-white border border-looop-border rounded-button focus:outline-none focus:border-looop-secondary font-semibold text-looop-text"
                 required
               >
                 {banks.map((b) => (
@@ -164,12 +240,72 @@ function DepositContent() {
                 ))}
               </select>
 
+              {/* Enhanced Interactive Location Card */}
               {activeBank && (
-                <div className="mt-1 text-[11px] text-looop-muted flex items-center gap-1.5 bg-looop-bg p-2 rounded border border-looop-border">
-                  <MapPin className="w-3.5 h-3.5 text-looop-secondary flex-shrink-0" />
-                  <span>
-                    {activeBank.address} • Jam: {activeBank.operatingHours}
-                  </span>
+                <div className="rounded-card border border-looop-border bg-slate-50 p-3.5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-bold text-looop-text flex items-center gap-1.5">
+                        <MapPin className="w-4 h-4 text-looop-secondary flex-shrink-0" />
+                        <span>{activeBank.name}</span>
+                      </div>
+                      <p className="text-[11px] text-looop-muted mt-1 leading-relaxed pl-5">
+                        {activeBank.address} ({activeBank.region.village}, {activeBank.region.district}, {activeBank.region.regency})
+                      </p>
+                    </div>
+
+                    {distanceKm !== null && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-looop-success whitespace-nowrap">
+                        ~{distanceKm} km
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-looop-muted pt-2 border-t border-slate-200 pl-1">
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-looop-muted flex-shrink-0" />
+                      <span>{activeBank.operatingHours}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Phone className="w-3.5 h-3.5 text-looop-muted flex-shrink-0" />
+                      <span>{activeBank.phone}</span>
+                    </div>
+                  </div>
+
+                  {/* Navigation Action Buttons */}
+                  <div className="pt-1 flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleOpenNavigation}
+                      className="text-xs h-8 gap-1.5 flex-1"
+                    >
+                      <Navigation className="w-3.5 h-3.5" />
+                      <span>Navigasi / Buka Google Maps</span>
+                      <ExternalLink className="w-3 h-3 ml-0.5 opacity-80" />
+                    </Button>
+
+                    {geoStatus !== "available" && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleRequestLocation}
+                        disabled={geoStatus === "requesting"}
+                        className="text-xs h-8 gap-1 border-slate-300 text-slate-700 hover:bg-white"
+                      >
+                        <Compass className="w-3.5 h-3.5" />
+                        <span>{geoStatus === "requesting" ? "Mencari GPS..." : "Hitung Jarak"}</span>
+                      </Button>
+                    )}
+                  </div>
+
+                  {geoStatus === "denied" && (
+                    <p className="text-[10px] text-amber-700 italic">
+                      *Izin lokasi tidak diberikan. Tombol navigasi tetap membuka Google Maps dengan tujuan {activeBank.name}.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -181,7 +317,7 @@ function DepositContent() {
                   2. Jenis & Perkiraan Berat Sampah
                 </label>
                 <span className="text-[10px] text-looop-muted">
-                  Berdasarkan katalog harga bank sampah
+                  Katalog harga {activeBank?.name}
                 </span>
               </div>
 
@@ -228,55 +364,46 @@ function DepositContent() {
             </div>
 
             {/* Step 3: Catatan Pengajuan */}
-            <div className="space-y-1">
-              <label htmlFor="notes" className="block text-xs font-bold text-looop-text">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-looop-text">
                 3. Catatan Tambahan (Opsional)
               </label>
               <textarea
-                id="notes"
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Contoh: Kardus sudah diikat rapi, botol bersih tanpa tutup."
+                placeholder="Contoh: Sampah kardus sudah dipress dan diikat tali rafia."
                 className="w-full p-2.5 text-xs bg-white border border-looop-border rounded-button focus:outline-none focus:border-looop-secondary"
               />
             </div>
 
-            {/* Estimasi Ringkasan */}
-            <div className="bg-looop-bg p-3.5 rounded-lg border border-looop-border space-y-1.5">
-              <div className="flex justify-between text-xs text-looop-muted">
-                <span>Total Estimasi Berat:</span>
+            {/* Summary Box */}
+            <div className="p-4 bg-looop-primary/5 rounded-card border border-looop-primary/20 space-y-2">
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-looop-muted">Total Estimasi Bobot:</span>
                 <span className="font-bold text-looop-text font-mono">{totalKg.toFixed(1)} kg</span>
               </div>
-              <div className="flex justify-between text-xs text-looop-muted">
-                <span>Estimasi Nilai Sampah:</span>
-                <span className="font-bold text-base text-looop-primary font-mono">
+              <div className="flex justify-between items-center pt-2 border-t border-looop-primary/10">
+                <span className="text-xs font-bold text-looop-text">Perkiraan Nilai Saldo:</span>
+                <span className="text-lg font-extrabold text-looop-primary font-mono">
                   {formatRupiah(estimatedTotal)}
                 </span>
               </div>
-              <div className="text-[10px] text-looop-muted flex items-start gap-1 pt-1 border-t border-looop-border/60">
-                <Info className="w-3.5 h-3.5 flex-shrink-0 text-looop-info mt-0.5" />
+              <div className="text-[10px] text-looop-muted flex items-start gap-1 pt-1">
+                <Info className="w-3.5 h-3.5 flex-shrink-0 text-looop-secondary mt-0.5" />
                 <span>
-                  Nilai akhir akan ditentukan berdasarkan hasil penimbangan aktual di lapangan oleh petugas bank sampah.
+                  Nominal akhir dihitung berdasarkan hasil timbangan fisik aktual oleh petugas bank sampah saat penyerahan.
                 </span>
               </div>
             </div>
 
-            {/* Submit Button with Loading State */}
             <Button
               type="submit"
               variant="secondary"
-              disabled={loading || totalKg <= 0}
-              className="w-full text-xs font-bold h-10 gap-2"
+              disabled={loading || totalKg === 0}
+              className="w-full font-bold text-xs h-10"
             >
-              {loading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Mengirimkan Pengajuan...</span>
-                </>
-              ) : (
-                <span>Kirim Pengajuan Penyetoran ({totalKg.toFixed(1)} kg)</span>
-              )}
+              {loading ? "Mengirim Pengajuan..." : "Kirim Pengajuan Penyetoran"}
             </Button>
           </form>
         )}
@@ -287,7 +414,7 @@ function DepositContent() {
 
 export default function CitizenDepositPage() {
   return (
-    <Suspense fallback={<div className="p-4 text-xs">Memuat formulir setor sampah...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs">Memuat formulir penyetoran...</div>}>
       <DepositContent />
     </Suspense>
   );

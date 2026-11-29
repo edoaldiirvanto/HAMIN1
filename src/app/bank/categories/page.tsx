@@ -4,7 +4,7 @@ import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { useAppStore } from "@/lib/store";
 
 export default function BankCategoriesPage() {
-  const { state, mounted } = useAppStore();
+  const { state, mounted, activeBankId } = useAppStore();
 
   if (!mounted) {
     return (
@@ -15,7 +15,7 @@ export default function BankCategoriesPage() {
   }
 
   // Derive categories from default master categories and current bank prices
-  const currentBank = state.wasteBanks[0] || state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   
   // Categorized item catalogue
   const defaultCategories = [

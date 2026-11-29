@@ -19,6 +19,8 @@ import {
   LogOut,
   Menu,
   X,
+  Building2,
+  Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -38,17 +40,34 @@ const menuItems = [
 export function WasteBankLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { state } = useAppStore();
-  const bankName = state.wasteBanks[0]?.name || "Bank Sampah Guyub Rukun";
+  const { state, activeBankId, setActiveBankSession, currentUser, logout } = useAppStore();
+
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
+  const bankName = currentBank?.name || "Bank Sampah Guyub Rukun";
 
   return (
     <div className="min-h-screen bg-looop-bg flex flex-col md:flex-row">
       {/* Mobile Top Header */}
       <div className="md:hidden flex items-center justify-between p-4 bg-looop-primary text-white sticky top-0 z-50">
-        <Logo size="sm" variant="light" />
-        <button onClick={() => setMobileOpen(!mobileOpen)} className="p-1">
-          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <Logo size="sm" variant="light" />
+        </div>
+        <div className="flex items-center gap-2">
+          <select
+            value={currentBank?.id}
+            onChange={(e) => setActiveBankSession(e.target.value)}
+            className="text-[11px] bg-white/10 text-white rounded px-2 py-1 border border-white/20 focus:outline-none"
+          >
+            {state.wasteBanks.map((b) => (
+              <option key={b.id} value={b.id} className="text-looop-text bg-white">
+                {b.name}
+              </option>
+            ))}
+          </select>
+          <button onClick={() => setMobileOpen(!mobileOpen)} className="p-1">
+            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Desktop Persistent Sidebar (240-260px) sesuai Stitch 5.1 & 9.4 */}
@@ -59,9 +78,31 @@ export function WasteBankLayoutClient({ children }: { children: React.ReactNode 
         )}
       >
         <div>
-          <div className="hidden md:block mb-8 px-2">
+          <div className="hidden md:block mb-6 px-1">
             <Logo size="md" variant="light" />
-            <div className="text-[11px] text-looop-accent mt-1 line-clamp-1">{bankName}</div>
+
+            {/* Multi-Bank Selector */}
+            <div className="mt-4 p-2.5 rounded-lg bg-white/10 border border-white/15">
+              <label className="block text-[10px] text-white/60 font-semibold mb-1 flex items-center gap-1">
+                <Building2 className="w-3 h-3 text-looop-accent" />
+                <span>Unit Operasional Aktif:</span>
+              </label>
+              <select
+                value={currentBank?.id}
+                onChange={(e) => setActiveBankSession(e.target.value)}
+                className="w-full text-xs font-bold bg-transparent text-white focus:outline-none cursor-pointer"
+              >
+                {state.wasteBanks.map((b) => (
+                  <option key={b.id} value={b.id} className="text-looop-text bg-white">
+                    {b.name} ({b.code})
+                  </option>
+                ))}
+              </select>
+              <div className="text-[10px] text-looop-accent mt-1 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-looop-accent inline-block"></span>
+                <span>{currentBank?.region?.district || "Sleman"}</span>
+              </div>
+            </div>
           </div>
 
           <nav className="space-y-1">
@@ -89,33 +130,22 @@ export function WasteBankLayoutClient({ children }: { children: React.ReactNode 
         </div>
 
         <div className="pt-4 border-t border-white/10">
-          <Link
-            href="/login"
-            className="flex items-center gap-3 px-3.5 py-2 rounded-button text-xs font-semibold text-rose-300 hover:bg-white/10 transition"
+          <button
+            onClick={() => {
+              logout();
+              window.location.href = "/login";
+            }}
+            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-button text-xs font-semibold text-rose-300 hover:bg-white/10 transition text-left"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4 flex-shrink-0" />
             <span>Keluar Sistem</span>
-          </Link>
+          </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Header (64-72px) */}
-        <header className="hidden md:flex h-16 bg-white border-b border-looop-border items-center justify-between px-8 sticky top-0 z-30">
-          <div className="text-sm font-semibold text-looop-text">
-            Panel Operasional Bank Sampah (Waste Bank Admin & Staff)
-          </div>
-          <div className="flex items-center gap-4 text-xs">
-            <span className="px-2.5 py-1 bg-looop-accent/40 text-looop-primary font-semibold rounded-full">
-              Sesi: Siti Rahmawati (Admin)
-            </span>
-          </div>
-        </header>
-
-        <main className="p-4 md:p-8 flex-1 overflow-y-auto">
-          {children}
-        </main>
+        <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">{children}</main>
       </div>
     </div>
   );

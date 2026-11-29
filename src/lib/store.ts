@@ -55,7 +55,7 @@ export interface PayoutRecord {
   userName: string;
   amount: number;
   method: "BANK_TRANSFER" | "CASH_PICKUP";
-  accountDetails?: string; // bank name + rek, atau info jadwal
+  accountDetails?: string;
   notes?: string;
   pickupSchedule?: {
     location: string;
@@ -85,6 +85,9 @@ export interface WasteBankData {
   phone: string;
   operatingHours: string;
   isActive: boolean;
+  latitude?: number;
+  longitude?: number;
+  mapsUrl?: string;
   region: { id: string; regency: string; district: string; village: string };
   prices: {
     id: string;
@@ -104,6 +107,8 @@ export interface WasteBankData {
 }
 
 const STORAGE_KEY = "looop_app_central_state_v1";
+const SESSION_KEY = "looop_app_active_user_session_v1";
+const BANK_SESSION_KEY = "looop_app_active_bank_session_v1";
 
 interface AppState {
   users: UserAccount[];
@@ -113,6 +118,7 @@ interface AppState {
   ledgerEntries: LedgerEntryRecord[];
   citizenBalances: {
     id: string;
+    userId?: string;
     wasteBankId: string;
     wasteBankName: string;
     available: number;
@@ -128,6 +134,7 @@ const INITIAL_STATE: AppState = {
       email: "citizen@looop.id",
       phone: "081234567890",
       role: "CITIZEN",
+      address: "Jl. Kaliurang KM 5, Sleman",
       createdAt: "2026-11-20T08:00:00.000Z",
     },
     {
@@ -137,7 +144,18 @@ const INITIAL_STATE: AppState = {
       phone: "081398765432",
       role: "WASTE_BANK_ADMIN",
       wasteBankId: "bank-1",
+      address: "Caturtunggal, Depok, Sleman",
       createdAt: "2026-11-15T09:00:00.000Z",
+    },
+    {
+      id: "user-bank-2",
+      name: "Bambang Wijaya (Admin Unit Berkah Resik)",
+      email: "berkah@looop.id",
+      phone: "082345678901",
+      role: "WASTE_BANK_ADMIN",
+      wasteBankId: "bank-2",
+      address: "Sinduadi, Mlati, Sleman",
+      createdAt: "2026-11-16T09:00:00.000Z",
     },
     {
       id: "user-staff-1",
@@ -147,6 +165,15 @@ const INITIAL_STATE: AppState = {
       role: "WASTE_BANK_STAFF",
       wasteBankId: "bank-1",
       createdAt: "2026-11-18T10:00:00.000Z",
+    },
+    {
+      id: "user-staff-2",
+      name: "Hendra Setiawan",
+      email: "hendra.staff@looop.id",
+      phone: "082198765432",
+      role: "WASTE_BANK_STAFF",
+      wasteBankId: "bank-2",
+      createdAt: "2026-11-19T10:00:00.000Z",
     },
     {
       id: "user-gov-1",
@@ -170,10 +197,13 @@ const INITIAL_STATE: AppState = {
       id: "bank-1",
       name: "Bank Sampah Guyub Rukun",
       code: "BS-CTR-01",
-      address: "Jl. Kaliurang KM 5.2, Caturtunggal, Depok",
+      address: "Jl. Kaliurang KM 5.2, Caturtunggal, Depok, Sleman",
       phone: "081234567890",
       operatingHours: "Senin - Sabtu: 08:00 - 15:00 WIB",
       isActive: true,
+      latitude: -7.761391,
+      longitude: 110.384214,
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=-7.761391,110.384214",
       region: INITIAL_REGIONS[0],
       prices: [
         {
@@ -229,10 +259,13 @@ const INITIAL_STATE: AppState = {
       id: "bank-2",
       name: "Bank Sampah Berkah Resik",
       code: "BS-MLT-02",
-      address: "Jl. Magelang KM 7.5, Sinduadi, Mlati",
+      address: "Jl. Magelang KM 7.5, Sinduadi, Mlati, Sleman",
       phone: "082345678901",
       operatingHours: "Selasa, Kamis, Sabtu: 09:00 - 16:00 WIB",
       isActive: true,
+      latitude: -7.742819,
+      longitude: 110.362145,
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=-7.742819,110.362145",
       region: INITIAL_REGIONS[1],
       prices: [
         {
@@ -336,6 +369,32 @@ const INITIAL_STATE: AppState = {
         },
       ],
     },
+    {
+      id: "dep-3",
+      code: "DEP-202611-003",
+      wasteBankId: "bank-2",
+      wasteBankName: "Bank Sampah Berkah Resik",
+      citizenId: "user-citizen-1",
+      citizenName: "Budi Santoso",
+      citizenPhone: "081234567890",
+      status: "WEIGHING",
+      notes: "Penyetoran pertama di Berkah Resik Sinduadi",
+      createdAt: "2026-11-27T09:30:00.000Z",
+      totalEstimated: 18000,
+      totalActual: 0,
+      items: [
+        {
+          id: "it-4",
+          wasteItemId: "item-1",
+          wasteItemName: "Botol PET Bening",
+          unit: "kg",
+          estimatedKg: 5.0,
+          actualKg: 0,
+          priceSnapshot: 3600,
+          subtotal: 18000,
+        },
+      ],
+    },
   ],
   payouts: [
     {
@@ -351,6 +410,20 @@ const INITIAL_STATE: AppState = {
       notes: "Pencairan rutin mingguan",
       status: "COMPLETED",
       createdAt: "2026-11-24T14:00:00.000Z",
+    },
+    {
+      id: "pay-2",
+      code: "PAY-202611-002",
+      wasteBankId: "bank-2",
+      wasteBankName: "Bank Sampah Berkah Resik",
+      userId: "user-citizen-1",
+      userName: "Budi Santoso",
+      amount: 15000,
+      method: "CASH_PICKUP",
+      accountDetails: "Pengambilan tunai kantor kas Sinduadi",
+      notes: "Penarikan tunai",
+      status: "REQUESTED",
+      createdAt: "2026-11-27T10:00:00.000Z",
     },
   ],
   ledgerEntries: [
@@ -369,6 +442,7 @@ const INITIAL_STATE: AppState = {
   citizenBalances: [
     {
       id: "bal-1",
+      userId: "user-citizen-1",
       wasteBankId: "bank-1",
       wasteBankName: "Bank Sampah Guyub Rukun",
       available: 125000,
@@ -376,10 +450,11 @@ const INITIAL_STATE: AppState = {
     },
     {
       id: "bal-2",
+      userId: "user-citizen-1",
       wasteBankId: "bank-2",
       wasteBankName: "Bank Sampah Berkah Resik",
       available: 45000,
-      held: 0,
+      held: 15000,
     },
   ],
 };
@@ -397,6 +472,34 @@ function getStoredState(): AppState {
     const parsed: AppState = JSON.parse(raw);
     if (!Array.isArray(parsed.ledgerEntries)) {
       parsed.ledgerEntries = INITIAL_STATE.ledgerEntries;
+    }
+    // Pastikan bank-2 terdaftar di wasteBanks jika belum ada
+    if (!parsed.wasteBanks.some((b) => b.id === "bank-2")) {
+      parsed.wasteBanks.push(INITIAL_STATE.wasteBanks[1]);
+    }
+    // Perbarui koordinat peta jika belum ada
+    parsed.wasteBanks = parsed.wasteBanks.map((b) => {
+      if (b.id === "bank-1") {
+        return {
+          ...b,
+          latitude: b.latitude || -7.761391,
+          longitude: b.longitude || 110.384214,
+          mapsUrl: b.mapsUrl || "https://www.google.com/maps/search/?api=1&query=-7.761391,110.384214",
+        };
+      }
+      if (b.id === "bank-2") {
+        return {
+          ...b,
+          latitude: b.latitude || -7.742819,
+          longitude: b.longitude || 110.362145,
+          mapsUrl: b.mapsUrl || "https://www.google.com/maps/search/?api=1&query=-7.742819,110.362145",
+        };
+      }
+      return b;
+    });
+    // Pastikan user admin berkah resik terdaftar jika belum ada
+    if (!parsed.users.some((u) => u.email === "berkah@looop.id")) {
+      parsed.users.push(INITIAL_STATE.users[2]);
     }
     return parsed;
   } catch {
@@ -417,14 +520,45 @@ function saveState(state: AppState) {
 
 export function useAppStore() {
   const [state, setState] = useState<AppState>(INITIAL_STATE);
+  const [currentUser, setCurrentUser] = useState<UserAccount>(INITIAL_STATE.users[0]);
+  const [activeBankId, setActiveBankId] = useState<string>("bank-1");
   const [mounted, setMounted] = useState(false);
+
+  const loadSession = (currentState: AppState) => {
+    if (typeof window === "undefined") return;
+    try {
+      const savedEmail = localStorage.getItem(SESSION_KEY);
+      if (savedEmail) {
+        const found = currentState.users.find(
+          (u) => u.email.toLowerCase() === savedEmail.toLowerCase()
+        );
+        if (found) {
+          setCurrentUser(found);
+          if (found.wasteBankId) {
+            setActiveBankId(found.wasteBankId);
+          }
+          return;
+        }
+      }
+      const savedBank = localStorage.getItem(BANK_SESSION_KEY);
+      if (savedBank && currentState.wasteBanks.some((b) => b.id === savedBank)) {
+        setActiveBankId(savedBank);
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     setMounted(true);
-    setState(getStoredState());
+    const initialStored = getStoredState();
+    setState(initialStored);
+    loadSession(initialStored);
 
     const handleUpdate = () => {
-      setState(getStoredState());
+      const updated = getStoredState();
+      setState(updated);
+      loadSession(updated);
     };
 
     window.addEventListener("looop_state_updated", handleUpdate);
@@ -435,6 +569,49 @@ export function useAppStore() {
       window.removeEventListener("storage", handleUpdate);
     };
   }, []);
+
+  const setActiveUserByEmail = (email: string) => {
+    const current = getStoredState();
+    const found = current.users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+    if (found) {
+      setCurrentUser(found);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(SESSION_KEY, found.email);
+        if (found.wasteBankId) {
+          localStorage.setItem(BANK_SESSION_KEY, found.wasteBankId);
+          setActiveBankId(found.wasteBankId);
+        }
+      }
+      window.dispatchEvent(new Event("looop_state_updated"));
+      return found;
+    }
+    return null;
+  };
+
+  const setActiveBankSession = (bankId: string) => {
+    setActiveBankId(bankId);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(BANK_SESSION_KEY, bankId);
+    }
+    window.dispatchEvent(new Event("looop_state_updated"));
+  };
+
+  const logout = () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(BANK_SESSION_KEY);
+    }
+    setCurrentUser(INITIAL_STATE.users[0]);
+    setActiveBankId("bank-1");
+    window.dispatchEvent(new Event("looop_state_updated"));
+  };
+
+  // Helper untuk mendapatkan nama panggilan yang natural
+  const getUserGreeting = () => {
+    if (!currentUser || !currentUser.name) return "Sobat Lingkungan";
+    const nameParts = currentUser.name.trim().split(" ");
+    return nameParts[0] || "Sobat Lingkungan";
+  };
 
   const addDeposit = (input: {
     wasteBankId: string;
@@ -463,14 +640,16 @@ export function useAppStore() {
       };
     });
 
+    const citizen = currentUser && currentUser.role === "CITIZEN" ? currentUser : current.users[0];
+
     const newDeposit: DepositRecord = {
       id: `dep-${Date.now()}`,
       code: newCode,
       wasteBankId: bank.id,
       wasteBankName: bank.name,
-      citizenId: "user-citizen-1",
-      citizenName: "Budi Santoso",
-      citizenPhone: "081234567890",
+      citizenId: citizen.id,
+      citizenName: citizen.name,
+      citizenPhone: citizen.phone || "081234567890",
       status: "SUBMITTED",
       notes: input.notes || "",
       createdAt: new Date().toISOString(),
@@ -495,16 +674,13 @@ export function useAppStore() {
 
     const dep = current.deposits[depIndex];
 
-    // IDEMPOTENCY GUARD: Jika transaksi sudah COMPLETED atau sudah dikreditkan, tolak proses ulang
+    // IDEMPOTENCY GUARD
     if (dep.status === "COMPLETED" || dep.isCredited) {
-      console.warn(`[IDEMPOTENCY] Transaksi ${dep.code} (${dep.id}) sudah COMPLETED & dikreditkan. Permintaan kredit diabaikan.`);
       return { ...dep, alreadyCompleted: true };
     }
 
-    // Double check apakah transaksi ini sudah memiliki catatan di ledger
     const existingLedger = current.ledgerEntries?.find((l) => l.depositId === depositId);
     if (existingLedger) {
-      console.warn(`[IDEMPOTENCY] Transaksi ${dep.code} sudah memiliki catatan ledger ${existingLedger.referenceNo}.`);
       return { ...dep, alreadyCompleted: true };
     }
 
@@ -535,9 +711,11 @@ export function useAppStore() {
       items: updatedItems,
     };
 
-    // Update saldo nasabah
+    // Update saldo nasabah secara spesifik per wasteBank
+    let balanceUpdated = false;
     const updatedBalances = current.citizenBalances.map((bal) => {
-      if (bal.wasteBankId === dep.wasteBankId) {
+      if (bal.wasteBankId === dep.wasteBankId && (!bal.userId || bal.userId === dep.citizenId)) {
+        balanceUpdated = true;
         return {
           ...bal,
           available: bal.available + totalActual,
@@ -545,6 +723,17 @@ export function useAppStore() {
       }
       return bal;
     });
+
+    if (!balanceUpdated) {
+      updatedBalances.push({
+        id: `bal-${Date.now()}`,
+        userId: dep.citizenId,
+        wasteBankId: dep.wasteBankId,
+        wasteBankName: dep.wasteBankName,
+        available: totalActual,
+        held: 0,
+      });
+    }
 
     // Catat ke ledger secara atomik
     const nextLedgerCount = (current.ledgerEntries?.length || 0) + 1;
@@ -619,13 +808,15 @@ export function useAppStore() {
       current.payouts.length + 1
     ).padStart(3, "0")}`;
 
+    const citizen = currentUser && currentUser.role === "CITIZEN" ? currentUser : current.users[0];
+
     const newPayout: PayoutRecord = {
       id: `pay-${Date.now()}`,
       code: newCode,
       wasteBankId: bank.id,
       wasteBankName: bank.name,
-      userId: "user-citizen-1",
-      userName: "Budi Santoso",
+      userId: citizen.id,
+      userName: citizen.name,
       amount: input.amount,
       method: input.method,
       accountDetails: input.accountDetails || "",
@@ -635,7 +826,6 @@ export function useAppStore() {
       createdAt: new Date().toISOString(),
     };
 
-    // Alokasi saldo: pindahkan dari available ke held
     const nextBalances = [...current.citizenBalances];
     nextBalances[balanceIdx] = {
       ...currentBal,
@@ -665,13 +855,11 @@ export function useAppStore() {
     if (balIdx !== -1) {
       const bal = nextBalances[balIdx];
       if (action === "APPROVE") {
-        // Selesai dicairkan: held berkurang
         nextBalances[balIdx] = {
           ...bal,
           held: Math.max(0, bal.held - payout.amount),
         };
       } else {
-        // Ditolak: held kembali ke available
         nextBalances[balIdx] = {
           ...bal,
           available: bal.available + payout.amount,
@@ -756,13 +944,40 @@ export function useAppStore() {
     };
 
     const nextUsers = [newUser, ...current.users];
+
+    // Otomatis buatkan portofolio saldo kosong untuk citizen baru
+    const nextBalances = [...current.citizenBalances];
+    if (userData.role === "CITIZEN") {
+      current.wasteBanks.forEach((b) => {
+        nextBalances.push({
+          id: `bal-${Date.now()}-${b.id}`,
+          userId: newUser.id,
+          wasteBankId: b.id,
+          wasteBankName: b.name,
+          available: 0,
+          held: 0,
+        });
+      });
+    }
+
     const nextState: AppState = {
       ...current,
       users: nextUsers,
       wasteBanks: current.wasteBanks,
+      citizenBalances: nextBalances,
     };
 
     saveState(nextState);
+
+    // Auto login session untuk user baru yang baru registrasi
+    if (typeof window !== "undefined") {
+      localStorage.setItem(SESSION_KEY, newUser.email);
+      if (createdBankId) {
+        localStorage.setItem(BANK_SESSION_KEY, createdBankId);
+      }
+    }
+    setCurrentUser(newUser);
+
     return { success: true, user: newUser };
   };
 
@@ -808,9 +1023,11 @@ export function useAppStore() {
     saveState({ ...current, wasteBanks: nextBanks });
   };
 
-  const addWasteBank = (data: { name: string; address: string; district?: string; village?: string; phone?: string }) => {
+  const addWasteBank = (data: { name: string; address: string; district?: string; village?: string; phone?: string; latitude?: number; longitude?: number }) => {
     const current = getStoredState();
     const newBankId = `bank-${Date.now()}`;
+    const lat = data.latitude || -7.75;
+    const lng = data.longitude || 110.37;
     const newBank: WasteBankData = {
       id: newBankId,
       name: data.name,
@@ -819,6 +1036,9 @@ export function useAppStore() {
       phone: data.phone || "08123456789",
       operatingHours: "Senin - Sabtu: 08:00 - 15:00 WIB",
       isActive: true,
+      latitude: lat,
+      longitude: lng,
+      mapsUrl: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
       region: {
         id: `reg-${Date.now()}`,
         regency: "Sleman",
@@ -846,6 +1066,12 @@ export function useAppStore() {
   return {
     state,
     mounted,
+    currentUser,
+    activeBankId,
+    getUserGreeting,
+    setActiveUserByEmail,
+    setActiveBankSession,
+    logout,
     addDeposit,
     completeWeighing,
     addPayout,

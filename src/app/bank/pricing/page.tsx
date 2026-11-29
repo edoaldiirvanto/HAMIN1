@@ -9,7 +9,7 @@ import { useAppStore } from "@/lib/store";
 import { Edit2, Check, X, AlertCircle } from "lucide-react";
 
 export default function BankPricingPage() {
-  const { state, mounted, updateWastePrice } = useAppStore();
+  const { state, mounted, updateWastePrice, activeBankId } = useAppStore();
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [newPriceValue, setNewPriceValue] = useState<string>("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -18,7 +18,7 @@ export default function BankPricingPage() {
     return <div className="p-8 text-center text-xs text-looop-muted">Memuat katalog harga...</div>;
   }
 
-  const currentBank = state.wasteBanks[0];
+  const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const prices = currentBank.prices;
 
   const handleStartEdit = (priceId: string, currentPrice: number) => {
