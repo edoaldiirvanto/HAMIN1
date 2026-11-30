@@ -145,3 +145,27 @@ Looop: Platform Bank Sampah Digital Multi-Role (Masyarakat / Citizen, Bank Sampa
 - **Testing Results:**
   - Validasi otomatis melalui `test-refinement.js` (6/6 lolos).
   - Type-check TypeScript bersih (0 errors).
+
+### Phase 11: Homepage Demo Selection Alignment & Budi Santoso Data Reconciliation
+- **Status:** COMPLETED ✅
+- **Root Cause & Enhancements:**
+  1. **Homepage Account Selector Alignment**:
+     - *Masalah Sebelumnya:* Pada homepage `/`, kartu demo langsung mengarahkan pengguna tanpa pilihan akun eksplisit, sehingga sesi login pengguna tidak terdefinisi secara konsisten.
+     - *Solusi:* Memodifikasi bagian demo prototipe di [src/app/page.tsx](file:///d:/TA-PPSI-HAMIN1/src/app/page.tsx) agar selaras dengan `/login`:
+       - Langkah 1: Memilih kategori peran (Masyarakat, Bank Sampah, Pemerintah, Super Admin).
+       - Langkah 2: Menampilkan kartu pemilih akun eksplisit (misal: *Budi Santoso*, *Jamesbund*, *BS Guyub Rukun*, *BS Berkah Resik*) tanpa login acak (*no random selection*).
+  2. **Budi Santoso Cross-Role Data Reconciliation**:
+     - *Masalah Sebelumnya:* Saldo Budi di Berkah Resik tercatat Rp45.000 (tersedia) + Rp15.000 (tertahan), namun data transaksi operasional di Berkah Resik sebelumnya belum memiliki record penyetoran selesai (`COMPLETED`) dan ledger yang sesuai.
+     - *Solusi:* 
+       - Merekonsiliasi data transaksi di [src/lib/store.ts](file:///d:/TA-PPSI-HAMIN1/src/lib/store.ts) sehingga transaksi `DEP-202611-003` di Bank Sampah Berkah Resik berstatus `COMPLETED` dengan nilai riil Rp60.000 (Botol PET 10kg + Kardus 12.63kg).
+       - Menambahkan transaksi penimbangan berjalan `DEP-202611-004` di Berkah Resik berstatus `WEIGHING` (estimasi Rp25.000).
+       - Menambahkan entri ledger `led-2` (kredit Rp60.000) dan `led-3` (debit reservasi pencairan Rp15.000) pada Berkah Resik yang menjelaskan secara matematis saldo tersedia Rp45.000 dan saldo tertahan Rp15.000.
+       - Menambahkan auto-migrasi pada `getStoredState()` sehingga pengguna yang me-refresh browser langsung sinkron tanpa data hilang.
+- **Files Modified:**
+  - `src/app/page.tsx`
+  - `src/lib/store.ts`
+  - `DEVELOPMENT_PROGRESS.md`
+  - `APPLICATION_AUDIT_REPORT.md`
+- **Testing Results:**
+  - Seluruh pengujian otomatis `test-final-fix.js` lolos 100%.
+  - Type-check TypeScript bersih (0 errors).

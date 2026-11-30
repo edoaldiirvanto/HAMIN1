@@ -377,21 +377,60 @@ const INITIAL_STATE: AppState = {
       citizenId: "user-citizen-1",
       citizenName: "Budi Santoso",
       citizenPhone: "081234567890",
-      status: "WEIGHING",
-      notes: "Penyetoran pertama di Berkah Resik Sinduadi",
+      status: "COMPLETED",
+      isCredited: true,
+      creditedAt: "2026-11-27T09:45:00.000Z",
+      completedAt: "2026-11-27T09:45:00.000Z",
+      notes: "Penyetoran pertama di Berkah Resik Sinduadi - botol PET bersih & kardus kering",
       createdAt: "2026-11-27T09:30:00.000Z",
-      totalEstimated: 18000,
-      totalActual: 0,
+      totalEstimated: 60000,
+      totalActual: 60000,
       items: [
         {
           id: "it-4",
           wasteItemId: "item-1",
           wasteItemName: "Botol PET Bening",
           unit: "kg",
-          estimatedKg: 5.0,
-          actualKg: 0,
+          estimatedKg: 10.0,
+          actualKg: 10.0,
           priceSnapshot: 3600,
-          subtotal: 18000,
+          subtotal: 36000,
+        },
+        {
+          id: "it-5",
+          wasteItemId: "item-2",
+          wasteItemName: "Kardus Bekas Tebal",
+          unit: "kg",
+          estimatedKg: 12.0,
+          actualKg: 12.63,
+          priceSnapshot: 1900,
+          subtotal: 24000,
+        },
+      ],
+    },
+    {
+      id: "dep-4",
+      code: "DEP-202611-004",
+      wasteBankId: "bank-2",
+      wasteBankName: "Bank Sampah Berkah Resik",
+      citizenId: "user-citizen-1",
+      citizenName: "Budi Santoso",
+      citizenPhone: "081234567890",
+      status: "WEIGHING",
+      notes: "Setoran susulan kaleng & botol kaca",
+      createdAt: "2026-11-28T11:00:00.000Z",
+      totalEstimated: 25000,
+      totalActual: 0,
+      items: [
+        {
+          id: "it-6",
+          wasteItemId: "item-3",
+          wasteItemName: "Kaleng Minuman Alumunium",
+          unit: "kg",
+          estimatedKg: 2.0,
+          actualKg: 0,
+          priceSnapshot: 12500,
+          subtotal: 25000,
         },
       ],
     },
@@ -437,6 +476,28 @@ const INITIAL_STATE: AppState = {
       description: "Kredit hasil penimbangan transaksi DEP-202611-001",
       depositId: "dep-1",
       createdAt: "2026-11-26T10:45:00.000Z",
+    },
+    {
+      id: "led-2",
+      referenceNo: "LOO-TRX-000002",
+      userId: "user-citizen-1",
+      wasteBankId: "bank-2",
+      type: "CREDIT_DEPOSIT",
+      amount: 60000,
+      description: "Kredit hasil penimbangan transaksi DEP-202611-003",
+      depositId: "dep-3",
+      createdAt: "2026-11-27T09:45:00.000Z",
+    },
+    {
+      id: "led-3",
+      referenceNo: "LOO-TRX-000003",
+      userId: "user-citizen-1",
+      wasteBankId: "bank-2",
+      type: "DEBIT_PAYOUT",
+      amount: 15000,
+      description: "Pencairan saldo diajukan PAY-202611-002 (tertahan)",
+      payoutId: "pay-2",
+      createdAt: "2026-11-27T10:00:00.000Z",
     },
   ],
   citizenBalances: [
@@ -508,6 +569,20 @@ function getStoredState(): AppState {
     // Pastikan user admin berkah resik terdaftar jika belum ada
     if (!parsed.users.some((u) => u.email === "berkah@looop.id")) {
       parsed.users.push(INITIAL_STATE.users[2]);
+    }
+    // Rekonsiliasi transaksi demo Budi jika belum ada di bank-2
+    if (!parsed.deposits.some((d) => d.id === "dep-3")) {
+      parsed.deposits.push(INITIAL_STATE.deposits[2]);
+    }
+    if (!parsed.deposits.some((d) => d.id === "dep-4")) {
+      parsed.deposits.push(INITIAL_STATE.deposits[3]);
+    }
+    if (!parsed.payouts.some((p) => p.id === "pay-2")) {
+      parsed.payouts.push(INITIAL_STATE.payouts[1]);
+    }
+    if (parsed.ledgerEntries && !parsed.ledgerEntries.some((l) => l.id === "led-2")) {
+      parsed.ledgerEntries.push(INITIAL_STATE.ledgerEntries[1]);
+      parsed.ledgerEntries.push(INITIAL_STATE.ledgerEntries[2]);
     }
     return parsed;
   } catch {
