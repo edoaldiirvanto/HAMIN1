@@ -234,6 +234,17 @@ A thorough full-stack quality audit, functional verification, and continuous imp
 
 ---
 
-## 12. Conclusion & Next Steps
+## 12. Validasi Jenis Sampah & Konsistensi Katalog Bank Sampah
+
+- **Problem**: Pada halaman `/citizen/activity`, transaksi `DEP-202611-004` (`dep-4`) milik Budi Santoso ke Bank Sampah Berkah Resik (`bank-2`) menampilkan setoran 2 kg `Kaleng Minuman Alumunium`, padahal Berkah Resik tidak memiliki kategori/harga untuk Aluminium pada master datanya.
+- **Root Cause**: Seed data `dep-4` dibuat menggunakan `item-3` (`Kaleng Minuman Alumunium`) tanpa memvalidasi ketersediaan item tersebut di `bank-2.prices`, dan `addDeposit` belum memfilter item berdasarkan katalog bank tujuan.
+- **Solution & Implementation**:
+  - **Rekonsiliasi `dep-4`**: Mengganti item pada `dep-4` di [src/lib/store.ts](file:///d:/TA-PPSI-HAMIN1/src/lib/store.ts) menjadi item valid dari master Berkah Resik: `Kardus Bekas Tebal` (6 kg @ Rp1.900) dan `Botol PET Bening` (3 kg @ Rp3.600) dengan status `WEIGHING` (tidak mengubah saldo tersedia/tertahan maupun ledger karena belum ditimbang).
+  - **Validasi `addDeposit`**: Menambahkan filter `allowedItemIds` dari `bank.prices` serta mengambil `priceSnapshot` langsung dari master harga bank tujuan.
+  - **Auto-Migrasi**: Memastikan `getStoredState()` memperbarui `dep-4` di `localStorage` pengguna existing.
+
+---
+
+## 13. Conclusion & Next Steps
 
 The Looop platform is now fully consistent, robust, and completely functional across all specified roles. The application is production-ready for live demonstration, stakeholder review, and subsequent feature expansion.

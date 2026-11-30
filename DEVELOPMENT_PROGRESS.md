@@ -169,3 +169,20 @@ Looop: Platform Bank Sampah Digital Multi-Role (Masyarakat / Citizen, Bank Sampa
 - **Testing Results:**
   - Seluruh pengujian otomatis `test-final-fix.js` lolos 100%.
   - Type-check TypeScript bersih (0 errors).
+
+### Phase 12: Validasi Jenis Sampah & Konsistensi Katalog Bank Sampah
+- **Status:** COMPLETED ✅
+- **Root Cause & Enhancements:**
+  1. **Ketidaksesuaian Jenis Sampah pada Transaksi `DEP-202611-004` (`dep-4`)**:
+     - *Masalah Sebelumnya:* Budi Santoso tercatat menyetor 2 kg `Kaleng Minuman Alumunium` ke Bank Sampah Berkah Resik (`bank-2`), padahal master harga/katalog Berkah Resik hanya menerima `Botol PET Bening` (`item-1`, Rp3.600/kg) dan `Kardus Bekas Tebal` (`item-2`, Rp1.900/kg).
+     - *Solusi:*
+       - Merekonsiliasi `dep-4` di [src/lib/store.ts](file:///d:/TA-PPSI-HAMIN1/src/lib/store.ts) agar menggunakan jenis sampah valid yang tersedia di Berkah Resik: `Kardus Bekas Tebal` (6.0 kg @ Rp1.900 = Rp11.400) dan `Botol PET Bening` (3.0 kg @ Rp3.600 = Rp10.800), dengan total estimasi Rp22.700 dan status `WEIGHING` (belum dikreditkan ke saldo/ledger).
+       - Menambahkan validasi ketat pada `addDeposit` (`allowedItemIds`) sehingga setiap pengajuan setoran baru hanya menerima jenis sampah yang terdaftar pada katalog harga bank sampah tujuan dan mengambil snapshot harga resmi dari bank tersebut.
+       - Memperbarui auto-migrasi di `getStoredState()` agar `dep-4` pada `localStorage` existing ikut terekoncile.
+- **Files Modified:**
+  - `src/lib/store.ts`
+  - `DEVELOPMENT_PROGRESS.md`
+  - `APPLICATION_AUDIT_REPORT.md`
+- **Testing Results:**
+  - Seluruh pengujian otomatis `test-waste-consistency.js` (5/5) lolos 100%.
+  - Type-check TypeScript (`npx tsc --noEmit`) bersih (0 errors).

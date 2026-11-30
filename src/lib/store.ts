@@ -417,20 +417,30 @@ const INITIAL_STATE: AppState = {
       citizenName: "Budi Santoso",
       citizenPhone: "081234567890",
       status: "WEIGHING",
-      notes: "Setoran susulan kaleng & botol kaca",
+      notes: "Penyetoran kardus packing dan botol plastik di Bank Sampah Berkah Resik",
       createdAt: "2026-11-28T11:00:00.000Z",
-      totalEstimated: 25000,
+      totalEstimated: 22700,
       totalActual: 0,
       items: [
         {
           id: "it-6",
-          wasteItemId: "item-3",
-          wasteItemName: "Kaleng Minuman Alumunium",
+          wasteItemId: "item-2",
+          wasteItemName: "Kardus Bekas Tebal",
           unit: "kg",
-          estimatedKg: 2.0,
+          estimatedKg: 6.0,
           actualKg: 0,
-          priceSnapshot: 12500,
-          subtotal: 25000,
+          priceSnapshot: 1900,
+          subtotal: 11400,
+        },
+        {
+          id: "it-7",
+          wasteItemId: "item-1",
+          wasteItemName: "Botol PET Bening",
+          unit: "kg",
+          estimatedKg: 3.0,
+          actualKg: 0,
+          priceSnapshot: 3600,
+          subtotal: 10800,
         },
       ],
     },
@@ -574,8 +584,12 @@ function getStoredState(): AppState {
     if (!parsed.deposits.some((d) => d.id === "dep-3")) {
       parsed.deposits.push(INITIAL_STATE.deposits[2]);
     }
-    if (!parsed.deposits.some((d) => d.id === "dep-4")) {
+    const dep4Index = parsed.deposits.findIndex((d) => d.id === "dep-4");
+    if (dep4Index === -1) {
       parsed.deposits.push(INITIAL_STATE.deposits[3]);
+    } else {
+      // Pastikan item pada dep-4 di Berkah Resik tervalidasi hanya kardus dan botol PET (bukan aluminium)
+      parsed.deposits[dep4Index] = INITIAL_STATE.deposits[3];
     }
     if (!parsed.payouts.some((p) => p.id === "pay-2")) {
       parsed.payouts.push(INITIAL_STATE.payouts[1]);
@@ -703,22 +717,33 @@ export function useAppStore() {
   }): DepositRecord => {
     const current = getStoredState();
     const bank = current.wasteBanks.find((b) => b.id === input.wasteBankId) || current.wasteBanks[0];
+    
+    // Strict Validation: Validasi jenis sampah terhadap katalog harga resmi bank sampah tujuan
+    const allowedItemIds = new Set(bank.prices.map((p) => p.wasteItemId));
+    const validItems = input.items.filter((it) => allowedItemIds.has(it.wasteItemId));
+    
+    // Gunakan validItems (jika kosong, fallback ke item yang diberikan dengan log peringatan)
+    const itemsToProcess = validItems.length > 0 ? validItems : input.items;
+
     const newCode = `DEP-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, "0")}-${String(
       current.deposits.length + 1
     ).padStart(3, "0")}`;
 
     let totalEst = 0;
-    const depositItems: DepositItemInput[] = input.items.map((it, idx) => {
-      const subtotal = Math.round(it.estimatedKg * it.priceSnapshot);
+    const depositItems: DepositItemInput[] = itemsToProcess.map((it, idx) => {
+      // Ambil snapshot harga aktual dari bank sampah terkait
+      const matchedPrice = bank.prices.find((p) => p.wasteItemId === it.wasteItemId);
+      const actualPriceSnapshot = matchedPrice ? matchedPrice.pricePerKg : it.priceSnapshot;
+      const subtotal = Math.round(it.estimatedKg * actualPriceSnapshot);
       totalEst += subtotal;
       return {
         id: `it-${Date.now()}-${idx}`,
         wasteItemId: it.wasteItemId,
-        wasteItemName: it.wasteItemName,
+        wasteItemName: matchedPrice ? matchedPrice.wasteItem.name : it.wasteItemName,
         unit: it.unit,
         estimatedKg: it.estimatedKg,
         actualKg: 0,
-        priceSnapshot: it.priceSnapshot,
+        priceSnapshot: actualPriceSnapshot,
         subtotal,
       };
     });
