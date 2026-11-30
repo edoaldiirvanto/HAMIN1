@@ -40,7 +40,7 @@ const menuItems = [
 export function WasteBankLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { state, activeBankId, setActiveBankSession, currentUser, logout } = useAppStore();
+  const { state, activeBankId, currentUser, logout } = useAppStore();
 
   const currentBank = state.wasteBanks.find((b) => b.id === activeBankId) || state.wasteBanks[0];
   const bankName = currentBank?.name || "Bank Sampah Guyub Rukun";
@@ -52,19 +52,12 @@ export function WasteBankLayoutClient({ children }: { children: React.ReactNode 
         <div className="flex items-center gap-2">
           <Logo size="sm" variant="light" className="max-w-[140px]" />
         </div>
-        <div className="flex items-center gap-2">
-          <select
-            value={currentBank?.id}
-            onChange={(e) => setActiveBankSession(e.target.value)}
-            className="text-[11px] bg-white/10 text-white rounded px-2 py-1 border border-white/20 focus:outline-none"
-          >
-            {state.wasteBanks.map((b) => (
-              <option key={b.id} value={b.id} className="text-looop-text bg-white">
-                {b.name}
-              </option>
-            ))}
-          </select>
-          <button onClick={() => setMobileOpen(!mobileOpen)} className="p-1">
+        <div className="flex items-center gap-3">
+          <div className="text-right">
+            <div className="text-[11px] font-bold text-white line-clamp-1">{bankName}</div>
+            <div className="text-[9px] text-white/70">{currentBank?.code}</div>
+          </div>
+          <button onClick={() => setMobileOpen(!mobileOpen)} className="p-1 text-white hover:text-looop-accent">
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
@@ -81,26 +74,21 @@ export function WasteBankLayoutClient({ children }: { children: React.ReactNode 
           <div className="hidden md:block mb-6 px-1">
             <Logo size="md" variant="light" />
 
-            {/* Multi-Bank Selector */}
-            <div className="mt-4 p-2.5 rounded-lg bg-white/10 border border-white/15">
-              <label className="block text-[10px] text-white/60 font-semibold mb-1 flex items-center gap-1">
-                <Building2 className="w-3 h-3 text-looop-accent" />
-                <span>Unit Operasional Aktif:</span>
-              </label>
-              <select
-                value={currentBank?.id}
-                onChange={(e) => setActiveBankSession(e.target.value)}
-                className="w-full text-xs font-bold bg-transparent text-white focus:outline-none cursor-pointer"
-              >
-                {state.wasteBanks.map((b) => (
-                  <option key={b.id} value={b.id} className="text-looop-text bg-white">
-                    {b.name} ({b.code})
-                  </option>
-                ))}
-              </select>
-              <div className="text-[10px] text-looop-accent mt-1 flex items-center gap-1">
+            {/* Verified Operational Unit Card (Single Authenticated Context) */}
+            <div className="mt-4 p-3 rounded-lg bg-white/10 border border-white/15">
+              <div className="text-[10px] text-white/60 font-semibold mb-1 flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-looop-accent flex-shrink-0" />
+                <span>Unit Operasional Resmi:</span>
+              </div>
+              <div className="text-xs font-bold text-white leading-tight">
+                {currentBank?.name}
+              </div>
+              <div className="text-[10px] text-white/70 mt-0.5">
+                Kode: <span className="font-mono font-medium text-white/90">{currentBank?.code}</span>
+              </div>
+              <div className="text-[10px] text-looop-accent mt-2 pt-1.5 border-t border-white/10 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-looop-accent inline-block"></span>
-                <span>{currentBank?.region?.district || "Sleman"}</span>
+                <span className="truncate">{currentBank?.region?.district || "Kabupaten Sleman"}</span>
               </div>
             </div>
           </div>

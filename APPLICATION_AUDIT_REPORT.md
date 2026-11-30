@@ -181,6 +181,33 @@ A thorough full-stack quality audit, functional verification, and continuous imp
 
 ---
 
-## 10. Conclusion & Next Steps
+## 10. Login Category Restructuring, Bank Switcher Removal & Presentation Polish
+
+### A. Restrukturisasi Halaman Login Menjadi 4 Kategori Terpisah
+- **Problem**: Login lama mencampur aduk tombol fast login semua peran (Masyarakat, Guyub Rukun, Berkah Resik, DLH Sleman, Super Admin) dalam satu grid sehingga kurang terstruktur dan tidak mencerminkan sistem informasi profesional.
+- **Solution & Implementation**:
+  - Halaman [src/app/login/page.tsx](file:///d:/TA-PPSI-HAMIN1/src/app/login/page.tsx) dibagi menjadi 2 tahap interaksi yang intuitif:
+    1. **Tahap 1: Pemilihan Kategori Peran** — Kartu interaktif untuk 4 kategori utama (*Masyarakat*, *Bank Sampah*, *Pemerintah DLH*, *Super Admin*) dengan ikon resmi, lencana status, dan deskripsi ringkas.
+    2. **Tahap 2: Formulir Login Khusus Kategori** — Menampilkan judul spesifik (misal: *"Login Sebagai Bank Sampah"*), tombol *"Kembali Pilih Kategori"*, dan form kredensial.
+  - Dropdown akun demo otomatis difilter strictly sesuai kategori yang dipilih (*Pilih Akun Masyarakat*, *Pilih Akun Bank Sampah*, *Pilih Akun Pemerintah*, *Pilih Akun Super Admin*) tanpa mencampur aduk akun antarperan.
+  - Ditambahkan pembatas keamanan (*cross-role verification*) yang memvalidasi bahwa email yang digunakan sesuai dengan peran kategori yang dipilih.
+
+### B. Penghapusan Dropdown Switcher Bank Sampah Non-Fungsional
+- **Problem**: Dropdown pemilih bank sampah di header mobile dan sidebar desktop `/bank` membingungkan pengguna karena berpindah konteks operasional tanpa re-autentikasi akun.
+- **Solution & Implementation**:
+  - Menghapus seluruh elemen `<select>` dropdown switcher dari [src/components/bank/sidebar-layout.tsx](file:///d:/TA-PPSI-HAMIN1/src/components/bank/sidebar-layout.tsx).
+  - Konteks bank sampah operasional sepenuhnya ditentukan oleh akun petugas/admin yang sedang login (*authenticated identity mapping*).
+  - Mengganti elemen switcher dengan lencana informasi unit resmi yang elegan (*Unit Operasional Resmi*), menampilkan nama bank sampah, kode unit, dan kabupaten terkait.
+  - Untuk berpindah unit operasional, pengguna harus keluar (*Logout*) dan masuk kembali dengan akun unit yang bersangkutan.
+
+### C. Clean Initial State & Data Isolation Nasabah Bank Sampah
+- **Problem**: Halaman `/bank/citizens` sebelumnya menampilkan seluruh user bertipe citizen secara global tanpa memeriksa apakah warga tersebut pernah bertransaksi di unit bank tersebut.
+- **Solution & Implementation**:
+  - Menyaring daftar nasabah di [src/app/bank/citizens/page.tsx](file:///d:/TA-PPSI-HAMIN1/src/app/bank/citizens/page.tsx) secara strictly berbasis transaksi penyetoran atau saldo aktif pada `currentBank.id`.
+  - Menambahkan *informative empty state* bagi unit Bank Sampah baru: *"Belum ada nasabah terdaftar. Data nasabah akan otomatis tercatat ketika warga sekitar mengajukan dan menyetorkan sampah pilah ke unit ini."*
+
+---
+
+## 11. Conclusion & Next Steps
 
 The Looop platform is now fully consistent, robust, and completely functional across all specified roles. The application is production-ready for live demonstration, stakeholder review, and subsequent feature expansion.

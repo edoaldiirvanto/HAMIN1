@@ -115,3 +115,33 @@ Looop: Platform Bank Sampah Digital Multi-Role (Masyarakat / Citizen, Bank Sampa
   - `src/components/bank/sidebar-layout.tsx`
 - **Testing Results:**
   - Seluruh 6 automated validation tests lolos 100%. Type check `npx tsc --noEmit` lolos dengan 0 error.
+
+### Phase 10: Login Category Restructuring, Bank Switcher Removal & Presentation Polish
+- **Status:** COMPLETED ✅
+- **Root Cause & Enhancements:**
+  1. **Login Category Restructuring**:
+     - Halaman `/login` direstrukturisasi menjadi 2 langkah teratur:
+       - Langkah 1: Memilih salah satu dari 4 kategori peran (Masyarakat, Bank Sampah, Pemerintah DLH, Super Admin) lengkap dengan ikon, lencana, dan deskripsi tujuan.
+       - Langkah 2: Formulir login spesifik kategori dengan tombol "Kembali Pilih Kategori".
+     - Dropdown akun demo otomatis difilter khusus kategori yang dipilih:
+       - Masyarakat: hanya menampilkan akun warga (`citizen@looop.id`, dll.)
+       - Bank Sampah: hanya menampilkan akun pengelola bank sampah (`bank@looop.id`, `berkah@looop.id`)
+       - Pemerintah: hanya menampilkan akun DLH (`gov@slemankab.go.id`)
+       - Super Admin: hanya menampilkan akun pengembang/admin (`admin@looop.id`)
+     - Dilengkapi pembatas keamanan (cross-role barrier validation) yang mencegah pengguna masuk ke kategori lain menggunakan akun yang tidak berhak.
+  2. **Penghapusan Bank Switcher Non-Fungsional**:
+     - Menghapus elemen `<select>` dropdown switcher pada header mobile dan sidebar desktop di [src/components/bank/sidebar-layout.tsx](file:///d:/TA-PPSI-HAMIN1/src/components/bank/sidebar-layout.tsx).
+     - Konteks unit operasional bank sampah kini sepenuhnya ditentukan oleh akun yang login secara terautentikasi (authenticated identity mapping).
+     - Mengganti dropdown dengan lencana resmi unit operasional terverifikasi yang menampilkan nama bank, kode unit, dan wilayah.
+  3. **Bank Sampah Clean Initial State & Data Isolation**:
+     - Registrasi Bank Sampah baru memulai dengan data operasional bersih (0 transaksi, 0 nasabah terdaftar, persediaan 0 kg).
+     - Data nasabah pada [src/app/bank/citizens/page.tsx](file:///d:/TA-PPSI-HAMIN1/src/app/bank/citizens/page.tsx) difilter secara ketat hanya menampilkan warga yang terafiliasi dengan unit bank tersebut disertai empty state informatif jika belum ada setoran.
+- **Files Modified:**
+  - `src/app/login/page.tsx`
+  - `src/components/bank/sidebar-layout.tsx`
+  - `src/app/bank/citizens/page.tsx`
+  - `DEVELOPMENT_PROGRESS.md`
+  - `APPLICATION_AUDIT_REPORT.md`
+- **Testing Results:**
+  - Validasi otomatis melalui `test-refinement.js` (6/6 lolos).
+  - Type-check TypeScript bersih (0 errors).
