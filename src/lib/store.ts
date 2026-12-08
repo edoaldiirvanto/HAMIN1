@@ -126,7 +126,7 @@ interface AppState {
   }[];
 }
 
-const INITIAL_STATE: AppState = {
+export const INITIAL_STATE: AppState = {
   users: [
     {
       id: "user-citizen-1",
@@ -419,7 +419,7 @@ const INITIAL_STATE: AppState = {
       status: "WEIGHING",
       notes: "Penyetoran kardus packing dan botol plastik di Bank Sampah Berkah Resik",
       createdAt: "2026-11-28T11:00:00.000Z",
-      totalEstimated: 22700,
+      totalEstimated: 22200,
       totalActual: 0,
       items: [
         {
